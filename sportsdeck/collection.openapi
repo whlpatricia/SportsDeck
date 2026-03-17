@@ -1,0 +1,994 @@
+openapi: 3.0.3
+info:
+  title: CSC309
+  description: >-
+    ### Welcome to Postman! This is your first collection. 
+
+
+    Collections are your starting point for building and testing APIs. You can
+    use this one to:
+
+
+    • Group related requests
+
+    • Test your API in real-world scenarios
+
+    • Document and share your requests
+
+
+    Update the name and overview whenever you’re ready to make it yours.
+
+
+    [Learn more about Postman
+    Collections.](https://learning.postman.com/docs/collections/collections-overview/)
+  version: 1.0.0
+  contact: {}
+servers:
+  - url: http://localhost:3000
+paths:
+  /api/teams:
+    get:
+      tags:
+        - teams
+      summary: Get all teams
+      description: >-
+        Retrieves a paginated list of teams. Can be filtered by 'name' (string)
+        or 'leagueId' (number). Open to all users.
+      operationId: getAllTeams
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: string
+            example: '1'
+        - name: name
+          in: query
+          schema:
+            type: string
+            example: teamTwo
+      responses:
+        '200':
+          description: ''
+    post:
+      tags:
+        - teams
+      summary: Create a team
+      description: >-
+        This is a POST request, submitting data to an API via the request body.
+        This request submits JSON data, and the data is reflected in the
+        response.
+
+
+        A successful POST request typically returns a `200 OK` or `201 Created`
+        response code.
+      operationId: createATeam
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                leagueId:
+                  type: number
+                  example: 2021
+                logo:
+                  type: string
+                  example: >-
+                    https://www.firefox.com/media/cms/images/Shield_41DIZ0q.width-400.svg
+                name:
+                  type: string
+                  example: team2
+            examples:
+              Create a team:
+                value:
+                  leagueId: 2021
+                  logo: >-
+                    https://www.firefox.com/media/cms/images/Shield_41DIZ0q.width-400.svg
+                  name: team2
+      responses:
+        '200':
+          description: ''
+  /api/teams/{team_id}:
+    get:
+      tags:
+        - teams
+      summary: Get team with ID
+      description: >-
+        Retrieves details for a specific team, including its associated
+        discussion threads. Automatically filters out threads whose main post is
+        hidden or deleted.
+      operationId: getTeamWithId
+      responses:
+        '200':
+          description: ''
+    put:
+      tags:
+        - teams
+      summary: Update team info by ID
+      description: >-
+        Updates team information (name, logo, leagueId). Restricted to Admin
+        users only.
+      operationId: updateTeamInfoById
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  example: New Team Name
+            examples:
+              Update team info by ID:
+                value:
+                  name: New Team Name
+      responses:
+        '200':
+          description: ''
+    parameters:
+      - name: team_id
+        in: path
+        required: true
+        schema:
+          type: string
+  /api/threads:
+    get:
+      tags:
+        - threads
+      summary: Get all threads
+      description: >-
+        Retrieves a paginated list of threads. Supports filtering by teamId,
+        matchId, authorId, and tags. Threads with hidden or deleted main posts
+        are excluded.
+      operationId: getAllThreads
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: string
+            example: '1'
+        - name: matchId
+          in: query
+          schema:
+            type: string
+            example: '537785'
+      responses:
+        '200':
+          description: ''
+    post:
+      tags:
+        - threads
+      summary: Create a thread
+      description: >-
+        Creates a new discussion thread. Requires either a teamId or a matchId
+        (but not both). Any authenticated user can create a thread.
+      operationId: createAThread
+      requestBody:
+        content:
+          application/json: 
+          schema:
+              type: object
+              properties:
+                authorId:
+                  type: number
+                  example: 1
+                tags:
+                  type: array
+                  items: {}
+                  example: []
+                teamId:
+                  type: number
+                  example: 1            
+            examples:
+              Create a thread:
+                value: |-
+                  {
+                      "tags": [],
+                      "teamId": {{team_id}}
+                  }
+      responses:
+        '200':
+          description: ''
+  /api/threads/{thread_id}:
+    get:
+      tags:
+        - threads
+      summary: Get thread info with ID
+      description: >-
+        Retrieves full thread details, including the main post and paginated
+        comments. Excludes hidden/deleted content.
+      operationId: getThreadInfoWithId
+      responses:
+        '200':
+          description: ''
+    parameters:
+      - name: thread_id
+        in: path
+        required: true
+        schema:
+          type: string
+  /api/user/{user_id}/profile:
+    get:
+      tags:
+        - users
+      summary: profile
+      description: >-
+        Retrieves public user profile including follower/following counts and
+        public posts (excluding hidden/banned content).
+      operationId: profile
+      responses:
+        '200':
+          description: ''
+    parameters:
+      - name: user_id
+        in: path
+        required: true
+        schema:
+          type: string
+  /api/user/{user_id}/edit:
+    put:
+      tags:
+        - users
+      summary: edit profile
+      description: >-
+        Updates the current user's profile. Restricted to the profile owner or
+        Admins. Can update username, avatar, and favoriteTeamId.
+      operationId: editProfile
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                avatar:
+                  type: string
+                  example: https://example.com/new-avatar.png
+                favoriteTeamId:
+                  nullable: true
+                  example: null
+                username:
+                  type: string
+                  example: updated_testuser
+            examples:
+              edit profile:
+                value:
+                  avatar: https://example.com/new-avatar.png
+                  favoriteTeamId: null
+                  username: updated_testuser
+      responses:
+        '200':
+          description: ''
+    parameters:
+      - name: user_id
+        in: path
+        required: true
+        schema:
+          type: string
+  /api/user/{target_user_id}/follow:
+    post:
+      tags:
+        - users
+      summary: follow
+      description: Follows another user. Users cannot follow themselves.
+      operationId: follow
+      responses:
+        '200':
+          description: ''
+    parameters:
+      - name: target_user_id
+        in: path
+        required: true
+        schema:
+          type: string
+  /api/user/{target_user_id}/unfollow:
+    post:
+      tags:
+        - users
+      summary: unfollow
+      description: Unfollows a user.
+      operationId: unfollow
+      responses:
+        '200':
+          description: ''
+    parameters:
+      - name: target_user_id
+        in: path
+        required: true
+        schema:
+          type: string
+  /api/user/removefollower/{follower_id}:
+    post:
+      tags:
+        - users
+      summary: removefollower
+      description: Allows a user to remove another user from their followers list.
+      operationId: removefollower
+      responses:
+        '200':
+          description: ''
+    parameters:
+      - name: follower_id
+        in: path
+        required: true
+        schema:
+          type: string
+  /api/user/{target_user_id}/following:
+    get:
+      tags:
+        - users
+      summary: following
+      description: Returns a paginated list of users that the target user is following.
+      operationId: following
+      responses:
+        '200':
+          description: ''
+    parameters:
+      - name: target_user_id
+        in: path
+        required: true
+        schema:
+          type: string
+  /api/user/{target_user_id}/followers:
+    get:
+      tags:
+        - users
+      summary: followers
+      description: Returns a paginated list of users following the target user.
+      operationId: followers
+      responses:
+        '200':
+          description: ''
+    parameters:
+      - name: target_user_id
+        in: path
+        required: true
+        schema:
+          type: string
+  /api/user/{target_user_id}/ban:
+    post:
+      tags:
+        - users
+      summary: ban
+      description: Bans a user and hides all their content. Restricted to Admin users only.
+      operationId: ban
+      responses:
+        '200':
+          description: ''
+    parameters:
+      - name: target_user_id
+        in: path
+        required: true
+        schema:
+          type: string
+  /api/user/{target_user_id}/unban:
+    post:
+      tags:
+        - users
+      summary: unban
+      description: >-
+        Unbans a user and restores visibility of their content. Restricted to
+        Admin users only.
+      operationId: unban
+      responses:
+        '200':
+          description: ''
+    parameters:
+      - name: target_user_id
+        in: path
+        required: true
+        schema:
+          type: string
+  /api/user/{user_id}/activity:
+    get:
+      tags:
+        - users
+      summary: get activity
+      description: >-
+        Retrieves daily post counts for a user over a specified range of days
+        (max 30). Excludes hidden/deleted posts.
+      operationId: getActivity
+      parameters:
+        - name: days
+          in: query
+          schema:
+            type: string
+            example: '3'
+      responses:
+        '200':
+          description: ''
+    parameters:
+      - name: user_id
+        in: path
+        required: true
+        schema:
+          type: string
+  /api/posts/{post_id}/polls:
+    post:
+      tags:
+        - polls
+      summary: create poll
+      description: >-
+        Attaches a new poll to an existing post. Requires a question, future
+        deadline, and 2-15 options.
+      operationId: createPoll
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                deadline:
+                  type: string
+                  example: '2026-12-31T23:59:59.000Z'
+                options:
+                  type: array
+                  items:
+                    type: string
+                    example: Team A
+                  example:
+                    - Team A
+                    - Team B
+                question:
+                  type: string
+                  example: Who will win the next match?
+            examples:
+              create poll:
+                value:
+                  deadline: '2026-12-31T23:59:59.000Z'
+                  options:
+                    - Team A
+                    - Team B
+                  question: Who will win the next match?
+      responses:
+        '200':
+          description: ''
+    delete:
+      tags:
+        - polls
+      summary: delete poll
+      description: >-
+        Soft-deletes a poll by setting isDeleted to true. Restricted to the
+        author or Admins.
+      operationId: deletePoll
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                deadline:
+                  type: string
+                  example: '2026-03-10T23:59:59.000Z'
+                options:
+                  type: array
+                  items:
+                    type: string
+                    example: Option A
+                  example:
+                    - Option A
+                    - Option B
+                    - Option C
+                question:
+                  type: string
+                  example: What is your updated prediction?
+            examples:
+              delete poll:
+                value:
+                  deadline: '2026-03-10T23:59:59.000Z'
+                  options:
+                    - Option A
+                    - Option B
+                    - Option C
+                  question: What is your updated prediction?
+      responses:
+        '200':
+          description: ''
+    patch:
+      tags:
+        - polls
+      summary: update poll
+      description: >-
+        Updates an existing poll's question, deadline, or options. Restricted to
+        the author or Admins. BUSINESS RULE: Edits are ONLY allowed if no votes
+        have been cast yet.
+      operationId: updatePoll
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                deadline:
+                  type: string
+                  example: '2026-03-10T23:59:59.000Z'
+                options:
+                  type: array
+                  items:
+                    type: string
+                    example: Option A
+                  example:
+                    - Option A
+                    - Option B
+                    - Option C
+                question:
+                  type: string
+                  example: What is your updated prediction?
+            examples:
+              update poll:
+                value:
+                  deadline: '2026-03-10T23:59:59.000Z'
+                  options:
+                    - Option A
+                    - Option B
+                    - Option C
+                  question: What is your updated prediction?
+      responses:
+        '200':
+          description: ''
+    parameters:
+      - name: post_id
+        in: path
+        required: true
+        schema:
+          type: string
+  /api/polls/{poll_id}/options/{option_id}/vote:
+    post:
+      tags:
+        - polls
+      summary: vote
+      description: >-
+        Casts a vote for a poll option. Users can only vote once per poll and
+        only before the deadline.
+      operationId: vote
+      responses:
+        '200':
+          description: ''
+    parameters:
+      - name: poll_id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: option_id
+        in: path
+        required: true
+        schema:
+          type: string
+  /api/auth/login:
+    post:
+      tags:
+        - auth
+      summary: login
+      description: >-
+        Authenticates a user and returns a JWT token. Sets the 'auth_token' and
+        'user_id' collection variables.
+      operationId: login
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  example: testuser2@example.com
+                password:
+                  type: string
+                  example: securepassword123
+            examples:
+              login:
+                value:
+                  email: testuser2@example.com
+                  password: securepassword123
+      responses:
+        '200':
+          description: ''
+  /api/auth/signup:
+    post:
+      tags:
+        - auth
+      summary: signup
+      description: Registers a new user account. Returns a JWT token and user profile.
+      operationId: signup
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  example: testuser@example.com
+                password:
+                  type: string
+                  example: securepassword123
+                username:
+                  type: string
+                  example: testuser
+            examples:
+              signup:
+                value:
+                  email: testuser@example.com
+                  password: securepassword123
+                  username: testuser
+      responses:
+        '200':
+          description: ''
+  /api/appeals:
+    get:
+      tags:
+        - appeals
+      summary: Get all appeals
+      description: >-
+        Retrieves a paginated list of appeals. Restricted to Admin users only.
+        Can filter by status and userId.
+      operationId: getAllAppeals
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            example: pending
+        - name: userId
+          in: query
+          schema:
+            type: string
+            example: '{{user_id}}'
+      responses:
+        '200':
+          description: ''
+    post:
+      tags:
+        - appeals
+      summary: Create an appeal
+      description: >-
+        Allows a banned user to submit an appeal. Only banned users can submit
+        appeals.
+      operationId: createAnAppeal
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason:
+                  type: string
+                  example: it was my little brother typeing it not me
+            examples:
+              Create an appeal:
+                value:
+                  reason: it was my little brother typeing it not me
+      responses:
+        '200':
+          description: ''
+  /api/appeals/{appeal_id}:
+    get:
+      tags:
+        - appeals
+      summary: Get appeal with id
+      description: >-
+        Retrieves details for a specific appeal, including reports against the
+        user. Restricted to Admin users only.
+      operationId: getAppealWithId
+      responses:
+        '200':
+          description: ''
+    patch:
+      tags:
+        - appeals
+      summary: Process appeal with id
+      description: >-
+        Processes an appeal with 'approve' or 'dismiss'. Approving an appeal
+        unbans the user. Restricted to Admin users only.
+      operationId: processAppealWithId
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                action:
+                  type: string
+                  example: dismiss
+            examples:
+              Process appeal with id:
+                value:
+                  action: dismiss
+      responses:
+        '200':
+          description: ''
+    parameters:
+      - name: appeal_id
+        in: path
+        required: true
+        schema:
+          type: string
+  /api/reports:
+    get:
+      tags:
+        - reports
+      summary: Get all reports
+      description: >-
+        Retrieves the moderation queue. Reports are grouped by post and sorted
+        by AI toxicity score. Restricted to Admin users only.
+      operationId: getAllReports
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            example: pending
+        - name: reporterId
+          in: query
+          schema:
+            type: string
+            example: '{{user_id}}'
+      responses:
+        '200':
+          description: ''
+    post:
+      tags:
+        - reports
+      summary: Create a report
+      description: >-
+        Creates a report for a post. Triggers automatic AI moderation scoring
+        for the reported post content.
+      operationId: createAReport
+      requestBody:
+        content:
+          application/json:
+            examples:
+              Create a report:
+                value: "{\r\n    \"reason\": \"this post was so rude man\",\r\n    \"postId\": {{post_id}}\r\n}"
+      responses:
+        '200':
+          description: ''
+  /api/reports/{report_id}:
+    get:
+      tags:
+        - reports
+      summary: Get report with id
+      description: Retrieves details for a specific report. Restricted to Admin users only.
+      operationId: getReportWithId
+      responses:
+        '200':
+          description: ''
+    patch:
+      tags:
+        - reports
+      summary: Process report with id
+      description: >-
+        Processes a report with 'approve' or 'dismiss'. Approving a report hides
+        the reported post. Restricted to Admin users only.
+      operationId: processReportWithId
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                action:
+                  type: string
+                  example: approve
+            examples:
+              Process report with id:
+                value:
+                  action: approve
+      responses:
+        '200':
+          description: ''
+    parameters:
+      - name: report_id
+        in: path
+        required: true
+        schema:
+          type: string
+  /api/posts/{post_id}/translation:
+    get:
+      tags:
+        - posts
+      summary: translate post
+      description: >-
+        Translates a post's latest content into English using AI. Caches the
+        translation.
+      operationId: translatePost
+      responses:
+        '200':
+          description: ''
+    parameters:
+      - name: post_id
+        in: path
+        required: true
+        schema:
+          type: string
+  /api/posts/{post_id}:
+    get:
+      tags:
+        - posts
+      summary: get post
+      description: >-
+        Retrieves the latest version of a post. Excludes hidden or deleted
+        content.
+      operationId: getPost
+      responses:
+        '200':
+          description: ''
+    post:
+      tags:
+        - posts
+      summary: create post (comment)
+      description: >-
+        Creates a new comment (reply) to an existing post. Triggers automatic AI
+        sentiment analysis and toxicity moderation.
+      operationId: createPostComment
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                content:
+                  type: string
+                  example: AWESOME!!! LIVERPOOL WON!! I AM SO HAPPY
+            examples:
+              create post (comment):
+                value:
+                  content: AWESOME!!! LIVERPOOL WON!! I AM SO HAPPY
+      responses:
+        '200':
+          description: ''
+    patch:
+      tags:
+        - posts
+      summary: edit post
+      description: >-
+        Edits a post's content (and title if it's a main post). Restricted to
+        the author or Admins. Preserves old versions in PostHistory.
+      operationId: editPost
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                content:
+                  type: string
+                  example: Updated comment content.
+            examples:
+              edit post:
+                value:
+                  content: Updated comment content.
+      responses:
+        '200':
+          description: ''
+    parameters:
+      - name: post_id
+        in: path
+        required: true
+        schema:
+          type: string
+  /api/posts/{post_id}/history:
+    get:
+      tags:
+        - posts
+      summary: get post history
+      description: >-
+        Returns a paginated list of all edits made to a post's content and
+        title.
+      operationId: getPostHistory
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: string
+            example: '2'
+      responses:
+        '200':
+          description: ''
+    parameters:
+      - name: post_id
+        in: path
+        required: true
+        schema:
+          type: string
+  /api/matches:
+    get:
+      tags:
+        - matches
+      summary: get matches w params
+      description: Returns a paginated list of matches for a specific date.
+      operationId: getMatchesWParams
+      parameters:
+        - name: date
+          in: query
+          schema:
+            type: string
+            example: '2025-08-24'
+        - name: page
+          in: query
+          schema:
+            type: string
+            example: '1'
+        - name: pageSize
+          in: query
+          schema:
+            type: string
+            example: '10'
+      responses:
+        '200':
+          description: ''
+  /api/matches/{match_id}:
+    get:
+      tags:
+        - matches
+      summary: get match by id
+      description: >-
+        Retrieves details for a specific match, including its associated
+        discussion thread (filtered for visibility).
+      operationId: getMatchById
+      responses:
+        '200':
+          description: ''
+    parameters:
+      - name: match_id
+        in: path
+        required: true
+        schema:
+          type: string
+  /api/me/content:
+    get:
+      tags:
+        - me
+      summary: get my content
+      description: >-
+        Returns all non-deleted posts authored by the current authenticated
+        user.
+      operationId: getMyContent
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties: {}
+            examples:
+              get my content:
+                value: {}
+      responses:
+        '200':
+          description: ''
+  /api/me/feed:
+    get:
+      tags:
+        - me
+      summary: get my feed
+      description: >-
+        Returns a personalized feed of posts based on followed users and the
+        user's favorite team. Excludes hidden/deleted content.
+      operationId: getMyFeed
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: string
+            example: '1'
+      responses:
+        '200':
+          description: ''
+      security:
+        - bearerAuth: []
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+tags:
+  - name: teams
+  - name: threads
+  - name: users
+  - name: polls
+  - name: auth
+  - name: appeals
+  - name: reports
+  - name: posts
+  - name: matches
+  - name: me

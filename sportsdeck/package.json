@@ -1,0 +1,48 @@
+{
+  "name": "sportsdeck",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "cron": "tsx scripts/cron.ts",
+    "digest": "tsx scripts/digest-cron.ts",
+    "threads": "tsx scripts/match-threads-cron.ts",
+    "sync": "tsx -e \"import { SportsApiService } from './src/lib/sportsApiService'; SportsApiService.seedData('PL')\"",
+    "sync-threads": "tsx -e \"import { prisma } from './prisma/db'; import { MatchThreadService } from './src/lib/matchThreadService'; async function run() { const league = await prisma.league.findFirst({ where: { name: { contains: 'Premier League' } } }); if (league) await MatchThreadService.syncMatchThreads(league.id); } run()\"",
+    "sync-digest": "tsx -e \"import { prisma } from './prisma/db'; import { DigestService } from './src/lib/digestService'; async function run() { const league = await prisma.league.findFirst({ where: { name: { contains: 'Premier League' } } }); if (league) await DigestService.generateDailyDigest(league.id); } run()\"",
+    "seed": "tsx scripts/seed.ts"
+  },
+  "dependencies": {
+    "@google/genai": "^1.43.0",
+    "@prisma/adapter-better-sqlite3": "^6.19.2",
+    "@prisma/client": "^6.19.2",
+    "bcrypt": "^6.0.0",
+    "google-auth-library": "^10.6.1",
+    "jsonwebtoken": "^9.0.3",
+    "next": "16.1.6",
+    "node-cron": "^4.2.1",
+    "prisma": "^6.19.2",
+    "react": "19.2.3",
+    "react-dom": "19.2.3"
+  },
+  "devDependencies": {
+    "@mermaid-js/mermaid-cli": "^11.12.0",
+    "@tailwindcss/postcss": "^4",
+    "@types/bcrypt": "^6.0.0",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/node": "^20",
+    "@types/node-cron": "^3.0.11",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "babel-plugin-react-compiler": "1.0.0",
+    "eslint": "^9",
+    "eslint-config-next": "16.1.6",
+    "prisma-erd-generator": "^2.4.2",
+    "tailwindcss": "^4",
+    "tsx": "^4.21.0",
+    "typescript": "^5"
+  }
+}

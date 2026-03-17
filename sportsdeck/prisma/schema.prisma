@@ -1,0 +1,202 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "./generated"
+}
+
+generator erd {
+  provider = "prisma-erd-generator"
+  output   = "../ERD.svg"
+  theme    = "forest"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model DiscussionThread {
+  id               Int      @id @default(autoincrement())
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  authorId         Int
+  author           User     @relation(fields: [authorId], references: [id])
+  teamId           Int?
+  team             Team?    @relation(fields: [teamId], references: [id])
+  matchId          Int?     @unique
+  match            Match?   @relation(fields: [matchId], references: [id])
+  tags             Tag[]
+  posts            Post[]   @relation("ThreadPosts")
+  mainPostId       Int      @unique
+  mainPost         Post     @relation("ThreadMainPost", fields: [mainPostId], references: [id])
+  sentimentOverall String?
+  sentimentHome    String?
+  sentimentAway    String?
+  isDeleted        Boolean  @default(false)
+}
+
+model Tag {
+  id      Int                @id @default(autoincrement())
+  name    String             @unique
+  threads DiscussionThread[]
+}
+
+model Post {
+  id          Int              @id @default(autoincrement())
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  authorId    Int
+  author      User             @relation(fields: [authorId], references: [id])
+  threadId    Int
+  thread      DiscussionThread @relation("ThreadPosts", fields: [threadId], references: [id])
+  mainPostFor DiscussionThread? @relation("ThreadMainPost")
+  parentId    Int?
+  parentPost  Post?            @relation("parentPost", fields: [parentId], references: [id])
+  comments    Post[]           @relation("parentPost")
+  reports     Report[]
+  isHidden    Boolean          @default(false)  // hide when user is banned
+  isModerated Boolean          @default(false)  // under admin approval
+  isDeleted   Boolean          @default(false)
+  sentiment   Float?           // AI-evaluated sentiment score (-1.0 to 1.0)
+  history     PostHistory[]
+  polls       Poll[]
+}
+
+model PostHistory {
+  id          Int      @id @default(autoincrement())
+  title       String?
+  content     String
+  translation String?
+  createdAt   DateTime @default(now())
+  postId      Int
+  post        Post     @relation(fields: [postId], references: [id])
+}
+
+model Poll {
+  id        Int          @id @default(autoincrement())
+  question  String
+  deadline  DateTime
+  createdAt DateTime     @default(now())
+  authorId  Int
+  author    User         @relation(fields: [authorId], references: [id])
+  postId    Int
+  post      Post         @relation(fields: [postId], references: [id])
+  options   PollOption[]
+  votes     Vote[]
+  isDeleted Boolean      @default(false)
+}
+
+model PollOption {
+  id     Int    @id @default(autoincrement())
+  text   String
+  pollId Int
+  poll   Poll   @relation(fields: [pollId], references: [id])
+  votes  Vote[]
+}
+
+model Vote {
+  id           Int        @id @default(autoincrement())
+  createdAt    DateTime   @default(now())
+  userId       Int
+  user         User       @relation(fields: [userId], references: [id])
+  pollOptionId Int
+  pollOption   PollOption @relation(fields: [pollOptionId], references: [id])
+  pollId       Int
+  poll         Poll       @relation(fields: [pollId], references: [id])
+
+  @@unique([userId, pollId])
+}
+
+model User {
+  id                Int                @id @default(autoincrement())
+  email             String             @unique
+  password          String?
+  googleId          String?            @unique
+  username          String?
+  avatar            String?
+  favoriteTeamId    Int?
+  favoriteTeam      Team?              @relation(fields: [favoriteTeamId], references: [id])
+  role              String             @default("user")
+  posts             Post[]
+  polls             Poll[]
+  votes             Vote[]
+  followedBy        Follow[]           @relation("userFollowing")
+  following         Follow[]           @relation("userFollowers")
+  reports           Report[]
+  appeals           Appeal[]
+  discussionThreads DiscussionThread[]
+  isBanned          Boolean            @default(false)
+}
+
+model Follow {
+  id          Int      @id @default(autoincrement())
+  followerId  Int
+  followingId Int
+  createdAt   DateTime @default(now())
+  follower    User     @relation("userFollowers", fields: [followerId], references: [id])
+  following   User     @relation("userFollowing", fields: [followingId], references: [id])
+
+  @@unique([followerId, followingId])
+}
+
+model Report {
+  id         Int      @id @default(autoincrement())
+  reason     String
+  createdAt  DateTime @default(now())
+  reporterId Int
+  reporter   User     @relation(fields: [reporterId], references: [id])
+  postId     Int?
+  post       Post?    @relation(fields: [postId], references: [id])
+  status     String   @default("pending")
+  aiVerdict  String?
+  aiScore    Int?
+}
+
+model Appeal {
+  id        Int      @id @default(autoincrement())
+  reason    String
+  createdAt DateTime @default(now())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id])
+  status    String   @default("pending")
+}
+
+model League {
+  id      Int     @id @default(autoincrement())
+  name    String
+  matches Match[]
+  teams   Team[]
+}
+
+model Team {
+  id                Int                @id @default(autoincrement())
+  name              String             @unique
+  logo              String?
+  leagueId          Int
+  league            League             @relation(fields: [leagueId], references: [id])
+  homeMatches       Match[]            @relation("homeTeam")
+  awayMatches       Match[]            @relation("awayTeam")
+  favoriteByUsers   User[]
+  discussionThreads DiscussionThread[]
+}
+
+model Match {
+  id               Int               @id @default(autoincrement())
+  homeTeamId       Int
+  awayTeamId       Int
+  matchDate        DateTime
+  venue            String
+  homeTeamScore    Int?
+  awayTeamScore    Int?
+  status           String
+  leagueId         Int
+  league           League            @relation(fields: [leagueId], references: [id])
+  homeTeam         Team              @relation("homeTeam", fields: [homeTeamId], references: [id])
+  awayTeam         Team              @relation("awayTeam", fields: [awayTeamId], references: [id])
+  discussionThread DiscussionThread?
+}
