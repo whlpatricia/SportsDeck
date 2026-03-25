@@ -16,17 +16,24 @@
     "seed": "tsx scripts/seed.ts"
   },
   "dependencies": {
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.1",
     "@google/genai": "^1.43.0",
+    "@mui/icons-material": "^7.3.9",
+    "@mui/material": "^7.3.9",
+    "@mui/material-nextjs": "^7.3.9",
     "@prisma/adapter-better-sqlite3": "^6.19.2",
     "@prisma/client": "^6.19.2",
     "bcrypt": "^6.0.0",
+    "clsx": "^2.1.1",
     "google-auth-library": "^10.6.1",
     "jsonwebtoken": "^9.0.3",
     "next": "16.1.6",
     "node-cron": "^4.2.1",
     "prisma": "^6.19.2",
     "react": "19.2.3",
-    "react-dom": "19.2.3"
+    "react-dom": "19.2.3",
+    "tailwind-merge": "^3.5.0"
   },
   "devDependencies": {
     "@mermaid-js/mermaid-cli": "^11.12.0",
