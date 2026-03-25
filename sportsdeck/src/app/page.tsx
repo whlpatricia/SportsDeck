@@ -1,34 +1,72 @@
+'use client';
+
 import Typography from '@mui/material/Typography';
 import Button from '@mui/material/Button';
 import Box from '@mui/material/Box';
+import Container from '@mui/material/Container';
+import Paper from '@mui/material/Paper';
 import SportsSoccerIcon from '@mui/icons-material/SportsSoccer';
+import Link from 'next/link';
 
 export default function Home() {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-gray-50 dark:bg-zinc-900 p-8">
-      <Box className="bg-white dark:bg-zinc-800 rounded-2xl shadow-xl p-10 max-w-2xl w-full text-center border border-gray-100 dark:border-zinc-700">
-        <div className="flex justify-center mb-6 text-emerald-500">
-          <SportsSoccerIcon sx={{ fontSize: 64 }} />
-        </div>
-        
-        <Typography variant="h3" component="h1" gutterBottom className="font-bold text-gray-900 dark:text-white">
-          Welcome to SportsDeck
-        </Typography>
-        
-        <Typography variant="body1" className="text-gray-600 dark:text-gray-300 mb-8 max-w-lg mx-auto">
-          The ultimate hub for sports fans. Frontend initialization is complete. 
-          Ready to start building the application step-by-step!
-        </Typography>
-        
-        <div className="flex gap-4 justify-center">
-          <Button variant="contained" color="primary" size="large" className="bg-emerald-500 hover:bg-emerald-600 shadow-md hover:shadow-lg transition-all">
-            Get Started
-          </Button>
-          <Button variant="outlined" color="secondary" size="large" className="border-blue-500 text-blue-500 hover:bg-blue-50">
-            Learn More
-          </Button>
-        </div>
-      </Box>
-    </main>
+    <Box 
+      component="main" 
+      sx={{ 
+        minHeight: 'calc(100vh - 64px)', 
+        display: 'flex', 
+        alignItems: 'center', 
+        justifyContent: 'center',
+        py: 8,
+        bgcolor: 'background.default'
+      }}
+    >
+      <Container maxWidth="md">
+        <Paper 
+          elevation={0}
+          sx={{ 
+            p: { xs: 4, md: 8 }, 
+            textAlign: 'center',
+            borderRadius: 4,
+            border: 1,
+            borderColor: 'divider',
+            bgcolor: 'background.paper'
+          }}
+        >
+          <Box sx={{ display: 'flex', justifyContent: 'center', mb: 4, color: 'primary.main' }}>
+            <SportsSoccerIcon sx={{ fontSize: 80 }} />
+          </Box>
+          
+          <Typography variant="h2" component="h1" gutterBottom fontWeight="800" sx={{ letterSpacing: '-0.02em' }}>
+            Welcome to SportsDeck
+          </Typography>
+          
+          <Typography variant="h5" color="text.secondary" sx={{ mb: 6, maxWidth: '600px', mx: 'auto', lineHeight: 1.6 }}>
+            The ultimate hub for sports fans. Get real-time updates, participate in polls, and join the conversation.
+          </Typography>
+          
+          <Box sx={{ display: 'flex', gap: 2, justifyContent: 'center', flexWrap: 'wrap' }}>
+            <Button 
+              component={Link} 
+              href="/signup" 
+              variant="contained" 
+              color="primary" 
+              size="large" 
+              sx={{ px: 4, py: 1.5, fontSize: '1.1rem' }}
+            >
+              Get Started
+            </Button>
+            <Button 
+              variant="outlined" 
+              color="secondary" 
+              size="large" 
+              sx={{ px: 4, py: 1.5, fontSize: '1.1rem' }}
+            >
+              Learn More
+            </Button>
+          </Box>
+        </Paper>
+      </Container>
+    </Box>
   );
 }

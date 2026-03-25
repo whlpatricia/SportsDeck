@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { AppRouterCacheProvider } from '@mui/material-nextjs/v15-appRouter';
 import ThemeRegistry from '../components/ThemeRegistry/ThemeRegistry';
+import Navbar from '../components/Navbar';
+import { AuthProvider } from '../components/AuthProvider';
 import "./globals.css";
 
 const geistSans = Geist({
@@ -30,9 +32,12 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
         <AppRouterCacheProvider>
-          <ThemeRegistry>
-            {children}
-          </ThemeRegistry>
+          <AuthProvider>
+            <ThemeRegistry>
+              <Navbar />
+              {children}
+            </ThemeRegistry>
+          </AuthProvider>
         </AppRouterCacheProvider>
       </body>
     </html>
