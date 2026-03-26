@@ -15,6 +15,7 @@ import ExpandLessIcon from '@mui/icons-material/ExpandLess';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useAuth } from '@/components/AuthProvider';
+import PollWidget from '@/components/PollWidget';
 import CommentNode from '@/components/CommentNode';
 
 const formatDate = (dateString: string) => {
@@ -251,19 +252,10 @@ export default function ThreadDetailPage() {
 
         {/* Existing Polls */}
         {polls.length > 0 && (
-          <Box sx={{ mt: 3, p: 2, bgcolor: 'background.default', borderRadius: 2 }}>
-            <Typography variant="subtitle1" fontWeight="bold" sx={{ mb: 2 }}>Polls</Typography>
+          <Box sx={{ mt: 3, mb: 2 }}>
+            <Typography variant="subtitle1" fontWeight="bold" sx={{ mb: 1 }}>Polls</Typography>
             {polls.map((poll: any) => (
-              <Paper key={poll.id} variant="outlined" sx={{ p: 2, mb: 2 }}>
-                <Typography fontWeight="bold" gutterBottom>{poll.question}</Typography>
-                <Typography variant="caption" color="text.secondary" display="block" gutterBottom>
-                  Ends: {formatDate(poll.deadline)}
-                </Typography>
-                {/* Note: Voting mechanism isn't fully built in this view yet, but we display the question */}
-                <Typography variant="body2" color="text.secondary">
-                  (Voting view to be implemented)
-                </Typography>
-              </Paper>
+              <PollWidget key={poll.id} poll={poll} onVoteSuccess={fetchThread} />
             ))}
           </Box>
         )}

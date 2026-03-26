@@ -105,7 +105,15 @@ export async function GET(
             },
             include: {
                 polls: {
-                  where: { isDeleted: false }
+                  where: { isDeleted: false },
+                  include: {
+                    options: {
+                      include: {
+                        _count: { select: { votes: true } },
+                        votes: { select: { userId: true } }
+                      }
+                    }
+                  }
                 },
                 history: {
                         orderBy: { createdAt: "desc" },

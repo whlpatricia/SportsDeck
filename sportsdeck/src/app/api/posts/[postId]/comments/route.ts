@@ -27,6 +27,17 @@ export async function GET(
                 createdAt: "desc"
             },
             include: {
+                polls: {
+                  where: { isDeleted: false },
+                  include: {
+                    options: {
+                      include: {
+                        _count: { select: { votes: true } },
+                        votes: { select: { userId: true } }
+                      }
+                    }
+                  }
+                },
                 author: {
                     select: {
                         username: true,

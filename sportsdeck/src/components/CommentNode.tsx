@@ -1,16 +1,19 @@
 'use client';
 
 import React, { useState } from 'react';
-import { 
-  Box, Paper, Avatar, Typography, Button, Collapse, TextField, CircularProgress 
-} from '@mui/material';
 import ReplyIcon from '@mui/icons-material/Reply';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import ExpandLessIcon from '@mui/icons-material/ExpandLess';
-import OpenInNewIcon from '@mui/icons-material/OpenInNew';
+import EditIcon from '@mui/icons-material/Edit';
+import PollIcon from '@mui/icons-material/Poll';
+import { 
+  Box, Paper, Avatar, Typography, Button, Collapse, TextField, CircularProgress,
+  IconButton, Tooltip, Dialog, DialogTitle, DialogContent, DialogActions
+} from '@mui/material';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/components/AuthProvider';
+import PollWidget from '@/components/PollWidget';
 
 const formatDate = (dateString: string) => {
   return new Date(dateString).toLocaleDateString(undefined, { 
@@ -39,8 +42,20 @@ export default function CommentNode({
   const [isReplying, setIsReplying] = useState(false);
   const [replyContent, setReplyContent] = useState('');
   const [submittingReply, setSubmittingReply] = useState(false);
+
+  const [editModalOpen, setEditModalOpen] = useState(false);
+  const [editContent, setEditContent] = useState('');
+  const [submittingEdit, setSubmittingEdit] = useState(false);
+
+  const [pollModalOpen, setPollModalOpen] = useState(false);
+  const [pollQuestion, setPollQuestion] = useState('');
+  const [pollDeadline, setPollDeadline] = useState('');
+  const [pollOptions, setPollOptions] = useState<string[]>(['', '']);
+  const [submittingPoll, setSubmittingPoll] = useState(false);
   
   const MAX_DEPTH = 5; // 0 to 5 = 6 levels of nesting
+  const isOwner = user && user.id === comment.authorId;
+  const polls = comment.polls || [];
   
   const fetchReplies = async () => {
     setLoadingReplies(true);
@@ -94,6 +109,76 @@ export default function CommentNode({
     }
   };
 
+  const handleEditSubmit = async () => {
+    if (!editContent.trim()) return;
+    setSubmittingEdit(true);
+    try {
+      const res = await fetch(`/api/posts/${comment.id}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${localStorage.getItem('token')}`
+        },
+        body: JSON.stringify({ content: editContent })
+      });
+      if (res.ok) {
+        setEditModalOpen(false);
+        onReplySuccess();
+      }
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setSubmittingEdit(false);
+    }
+  };
+
+  const handlePollSubmit = async () => {
+    const validOptions = pollOptions.filter(o => o.trim() !== '');
+    if (!pollQuestion.trim() || !pollDeadline || validOptions.length < 2) return;
+    
+    setSubmittingPoll(true);
+    try {
+      const res = await fetch(`/api/posts/${comment.id}/polls`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${localStorage.getItem('token')}`
+        },
+        body: JSON.stringify({ 
+          question: pollQuestion, 
+          deadline: new Date(pollDeadline).toISOString(),
+          options: validOptions
+        })
+      });
+      if (res.ok) {
+        setPollModalOpen(false);
+        onReplySuccess();
+      }
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setSubmittingPoll(false);
+    }
+  };
+
+  const openEditModal = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setEditContent(comment.history?.[0]?.content || '');
+    setEditModalOpen(true);
+  };
+
+  const addPollOption = () => {
+    if (pollOptions.length < 15) {
+      setPollOptions([...pollOptions, '']);
+    }
+  };
+
+  const updatePollOption = (index: number, value: string) => {
+    const newOptions = [...pollOptions];
+    newOptions[index] = value;
+    setPollOptions(newOptions);
+  };
+
   const replyCount = comment._count?.comments || 0;
 
   const navigateToPost = () => {
@@ -113,16 +198,38 @@ export default function CommentNode({
         variant="outlined"
         onClick={navigateToPost}
       >
-        <Box sx={{ display: 'flex', alignItems: 'center', mb: 1, gap: 1.5 }}>
-          <Avatar src={comment.author?.avatar} sx={{ width: 24, height: 24, fontSize: '0.8rem' }}>
-             {comment.author?.username?.charAt(0).toUpperCase()}
-          </Avatar>
-          <Typography variant="subtitle2" fontWeight="bold">{comment.author?.username}</Typography>
-          <Typography variant="caption" color="text.secondary">• {formatDate(comment.createdAt)}</Typography>
+        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1 }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+            <Avatar src={comment.author?.avatar} sx={{ width: 24, height: 24, fontSize: '0.8rem' }}>
+              {comment.author?.username?.charAt(0).toUpperCase()}
+            </Avatar>
+            <Typography variant="subtitle2" fontWeight="bold">{comment.author?.username}</Typography>
+            <Typography variant="caption" color="text.secondary">• {formatDate(comment.createdAt)}</Typography>
+          </Box>
+          
+          {isOwner && (
+            <Box onClick={(e) => e.stopPropagation()}>
+              <Tooltip title="Edit Comment">
+                <IconButton size="small" onClick={openEditModal}><EditIcon fontSize="small" /></IconButton>
+              </Tooltip>
+              <Tooltip title="Add Poll">
+                <IconButton size="small" onClick={() => setPollModalOpen(true)}><PollIcon fontSize="small" /></IconButton>
+              </Tooltip>
+            </Box>
+          )}
         </Box>
+
         <Typography variant="body2" sx={{ whiteSpace: 'pre-wrap', mb: 1 }}>
           {comment.history?.[0]?.content}
         </Typography>
+
+        {polls.length > 0 && (
+          <Box onClick={(e) => e.stopPropagation()} sx={{ mb: 2 }}>
+            {polls.map((poll: any) => (
+              <PollWidget key={poll.id} poll={poll} onVoteSuccess={onReplySuccess} />
+            ))}
+          </Box>
+        )}
         
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
           {user && !isDigest && (
@@ -200,6 +307,55 @@ export default function CommentNode({
           </Box>
         </Collapse>
       )}
+
+      {/* Edit Modal */}
+      <Dialog open={editModalOpen} onClose={() => setEditModalOpen(false)} fullWidth maxWidth="sm" onClick={(e) => e.stopPropagation()}>
+        <DialogTitle>Edit Comment</DialogTitle>
+        <DialogContent dividers>
+          <TextField 
+            label="Content" fullWidth multiline rows={4} variant="outlined" sx={{ mt: 1 }}
+            value={editContent} onChange={e => setEditContent(e.target.value)}
+          />
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setEditModalOpen(false)}>Cancel</Button>
+          <Button variant="contained" onClick={handleEditSubmit} disabled={submittingEdit || !editContent.trim()}>
+            Save Changes
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Add Poll Modal */}
+      <Dialog open={pollModalOpen} onClose={() => setPollModalOpen(false)} fullWidth maxWidth="sm" onClick={(e) => e.stopPropagation()}>
+        <DialogTitle>Create a Poll</DialogTitle>
+        <DialogContent dividers>
+          <TextField 
+            label="Question" fullWidth variant="outlined" sx={{ mb: 2, mt: 1 }}
+            value={pollQuestion} onChange={e => setPollQuestion(e.target.value)}
+          />
+          <TextField 
+            label="Deadline" type="datetime-local" fullWidth variant="outlined" sx={{ mb: 3 }}
+            InputLabelProps={{ shrink: true }}
+            value={pollDeadline} onChange={e => setPollDeadline(e.target.value)}
+          />
+          <Typography variant="subtitle2" sx={{ mb: 1 }}>Options</Typography>
+          {pollOptions.map((opt, idx) => (
+            <TextField 
+              key={idx} label={`Option ${idx + 1}`} size="small" fullWidth variant="outlined" sx={{ mb: 1 }}
+              value={opt} onChange={e => updatePollOption(idx, e.target.value)}
+            />
+          ))}
+          {pollOptions.length < 15 && (
+            <Button size="small" onClick={addPollOption} sx={{ mt: 1 }}>+ Add Option</Button>
+          )}
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setPollModalOpen(false)}>Cancel</Button>
+          <Button variant="contained" onClick={handlePollSubmit} disabled={submittingPoll || !pollQuestion.trim() || !pollDeadline || pollOptions.filter(o => o.trim()).length < 2}>
+            Create Poll
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Box>
   );
 }
