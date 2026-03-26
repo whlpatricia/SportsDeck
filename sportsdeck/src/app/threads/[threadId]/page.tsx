@@ -18,6 +18,7 @@ import { useAuth } from '@/components/AuthProvider';
 import PollWidget from '@/components/PollWidget';
 import CommentNode from '@/components/CommentNode';
 import HistoryTimeline from '@/components/HistoryTimeline';
+import FollowButton from '@/components/FollowButton';
 
 const formatDate = (dateString: string) => {
   return new Date(dateString).toLocaleDateString(undefined, { 
@@ -254,9 +255,12 @@ export default function ThreadDetailPage() {
               {author?.username?.charAt(0).toUpperCase()}
             </Avatar>
             <Box>
-              <Typography variant="subtitle1" fontWeight="bold">
-                {author?.username}
-              </Typography>
+              <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                <Typography variant="subtitle1" fontWeight="bold">
+                  {author?.username}
+                </Typography>
+                <FollowButton targetUserId={mainPost.authorId} />
+              </Box>
               <Box sx={{ display: 'flex', alignItems: 'center', color: 'text.secondary' }}>
                 <AccessTimeIcon sx={{ fontSize: 16, mr: 0.5 }} />
                 <Typography variant="caption">

@@ -16,6 +16,7 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '@/components/AuthProvider';
 import PollWidget from '@/components/PollWidget';
 import HistoryTimeline from '@/components/HistoryTimeline';
+import FollowButton from '@/components/FollowButton';
 
 const formatDate = (dateString: string) => {
   return new Date(dateString).toLocaleDateString(undefined, { 
@@ -247,6 +248,7 @@ export default function CommentNode({
               {comment.author?.username?.charAt(0).toUpperCase()}
             </Avatar>
             <Typography variant="subtitle2" fontWeight="bold">{comment.author?.username}</Typography>
+            <FollowButton targetUserId={comment.authorId} />
             <Typography variant="caption" color="text.secondary">• {formatDate(comment.createdAt)}</Typography>
           </Box>
           
