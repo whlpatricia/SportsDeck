@@ -1,0 +1,57 @@
+import paginatedFindMany from "@/lib/pagination";
+import { NextRequest, NextResponse } from "next/server";
+
+export async function GET(
+    request: NextRequest,
+    { params }: { params: Promise<{ postId: string }> }
+) {
+    const { postId: postIdParam } = await params;
+    const postId = Number(postIdParam);
+    if (isNaN(postId)) {
+        return NextResponse.json({ error: "Invalid post id" }, { status: 400 });
+    }
+
+    const searchParams = request.nextUrl.searchParams;
+    const pageParam = searchParams.get("page");
+    const pageSizeParam = searchParams.get("pageSize");
+
+    try {
+        const comments = await paginatedFindMany({
+            modelName: "Post",
+            where: {
+                parentId: postId,
+                isHidden: false,
+                isDeleted: false,
+            },
+            orderBy: {
+                createdAt: "desc"
+            },
+            include: {
+                author: {
+                    select: {
+                        username: true,
+                        avatar: true
+                    }
+                },
+                history: {
+                    orderBy: { createdAt: "desc" },
+                    take: 1,
+                    select: {
+                        content: true
+                    },
+                },
+                _count: {
+                    select: { comments: true }
+                }
+            },
+            ...(pageParam && Number(pageParam) > 0 && { page: Number(pageParam) }),
+            ...(pageSizeParam && Number(pageSizeParam) > 0 && { pageSize: Number(pageSizeParam) }),
+        });
+
+        return NextResponse.json(comments);
+
+    } catch (error) {
+        console.error("Error fetching comments:", error);
+        return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+    }
+}

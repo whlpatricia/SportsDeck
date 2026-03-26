@@ -77,12 +77,16 @@ export async function GET(
                         content: true
                     },
                 },
+                _count: {
+                    select: { comments: true }
+                }
             },
         });
 
         return NextResponse.json({ 
           mainPost: thread.mainPost,
-          comments: posts
+          comments: posts,
+          tags: thread.tags
          });
 
     } catch {

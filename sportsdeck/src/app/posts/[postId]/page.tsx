@@ -1,0 +1,262 @@
+'use client';
+
+import React, { useState, useEffect } from 'react';
+import { 
+  Container, Typography, Box, Paper, CircularProgress, Avatar, Tooltip, Button, TextField,
+  Dialog, DialogTitle, DialogContent, DialogActions, Collapse, IconButton
+} from '@mui/material';
+import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import AccessTimeIcon from '@mui/icons-material/AccessTime';
+import EditIcon from '@mui/icons-material/Edit';
+import PollIcon from '@mui/icons-material/Poll';
+import { useParams, useRouter } from 'next/navigation';
+import { useAuth } from '@/components/AuthProvider';
+import CommentNode from '@/components/CommentNode';
+
+const formatDate = (dateString: string) => {
+  return new Date(dateString).toLocaleDateString(undefined, { 
+    year: 'numeric', month: 'short', day: 'numeric', 
+    hour: '2-digit', minute:'2-digit' 
+  });
+};
+
+export default function PostDetailPage() {
+  const params = useParams();
+  const router = useRouter();
+  const { user } = useAuth();
+  const postId = params.postId;
+
+  const [post, setPost] = useState<any>(null);
+  const [replies, setReplies] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  // Reply state
+  const [replyContent, setReplyContent] = useState('');
+  const [submittingReply, setSubmittingReply] = useState(false);
+
+  // Edit Post State
+  const [editModalOpen, setEditModalOpen] = useState(false);
+  const [editContent, setEditContent] = useState('');
+  const [submittingEdit, setSubmittingEdit] = useState(false);
+
+  const fetchPostAndReplies = async () => {
+    try {
+      const [postRes, repliesRes] = await Promise.all([
+        fetch(`/api/posts/${postId}`),
+        fetch(`/api/posts/${postId}/comments`)
+      ]);
+
+      const postData = await postRes.json();
+      const repliesData = await repliesRes.json();
+      
+      if (!postRes.ok) throw new Error(postData.error || 'Failed to load post');
+      if (!repliesRes.ok) throw new Error(repliesData.error || 'Failed to load replies');
+
+      // The backend GET /api/posts/[postId] does not include the author info by default in your current endpoint.
+      // We'll need to fetch the author from the replies or if the endpoint was updated.
+      // For now, we rely on what the endpoint returns.
+
+      setPost(postData.post);
+      setReplies(repliesData.data || []);
+    } catch (err: any) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (postId) {
+      fetchPostAndReplies();
+    }
+  }, [postId]);
+
+  if (loading) {
+    return (
+      <Container maxWidth="md" sx={{ py: 8, display: 'flex', justifyContent: 'center' }}>
+        <CircularProgress />
+      </Container>
+    );
+  }
+
+  if (error || !post) {
+    return (
+      <Container maxWidth="md" sx={{ py: 8 }}>
+        <Typography variant="h5" color="error">{error || 'Post not found'}</Typography>
+        <Button startIcon={<ArrowBackIcon />} onClick={() => router.back()} sx={{ mt: 2 }}>
+          Go Back
+        </Button>
+      </Container>
+    );
+  }
+
+  const history = post.history?.[0];
+  const isOwner = user && user.id === post.authorId;
+
+  const submitReply = async () => {
+    if (!replyContent.trim()) return;
+    setSubmittingReply(true);
+    try {
+      const res = await fetch(`/api/posts/${post.id}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${localStorage.getItem('token')}`
+        },
+        body: JSON.stringify({ content: replyContent })
+      });
+      if (res.ok) {
+        setReplyContent('');
+        fetchPostAndReplies();
+      }
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setSubmittingReply(false);
+    }
+  };
+
+  const handleEditSubmit = async () => {
+    if (!editContent.trim()) return;
+    setSubmittingEdit(true);
+    try {
+      const res = await fetch(`/api/posts/${post.id}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${localStorage.getItem('token')}`
+        },
+        body: JSON.stringify({ content: editContent })
+      });
+      if (res.ok) {
+        setEditModalOpen(false);
+        fetchPostAndReplies(); 
+      }
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setSubmittingEdit(false);
+    }
+  };
+
+  const openEditModal = () => {
+    setEditContent(history?.content || '');
+    setEditModalOpen(true);
+  };
+
+  return (
+    <Container maxWidth="md" sx={{ py: 4 }}>
+      <Button 
+        startIcon={<ArrowBackIcon />} 
+        onClick={() => router.back()} 
+        sx={{ mb: 3 }}
+        color="inherit"
+      >
+        Go Back
+      </Button>
+      
+      <Paper elevation={2} sx={{ p: 4, mb: 4, borderRadius: 2, borderLeft: '4px solid', borderColor: 'primary.main' }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 3 }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+            <Box>
+              <Typography variant="subtitle1" color="text.secondary">
+                Viewing single comment thread
+              </Typography>
+              <Box sx={{ display: 'flex', alignItems: 'center', color: 'text.secondary', mt: 0.5 }}>
+                <AccessTimeIcon sx={{ fontSize: 16, mr: 0.5 }} />
+                <Typography variant="caption">
+                  {formatDate(post.createdAt)}
+                </Typography>
+              </Box>
+            </Box>
+          </Box>
+          
+          {isOwner && (
+            <Box>
+              <Tooltip title="Edit Comment">
+                <IconButton onClick={openEditModal}><EditIcon /></IconButton>
+              </Tooltip>
+            </Box>
+          )}
+        </Box>
+
+        <Typography variant="body1" sx={{ whiteSpace: 'pre-wrap', mb: 4, lineHeight: 1.6, fontSize: '1.1rem' }}>
+          {history?.content}
+        </Typography>
+
+        <Button 
+          variant="text" 
+          onClick={() => router.push(`/threads/${post.threadId}`)}
+          sx={{ mt: 2 }}
+        >
+          View Full Thread Context →
+        </Button>
+      </Paper>
+
+      {/* Main Reply Box */}
+      {user && (
+        <Paper elevation={1} sx={{ p: 3, mb: 4, borderRadius: 2 }}>
+          <Typography variant="subtitle1" fontWeight="bold" sx={{ mb: 2 }}>Add a Reply</Typography>
+          <TextField 
+            fullWidth 
+            multiline 
+            minRows={1} 
+            maxRows={4} 
+            variant="outlined"
+            placeholder="Write a reply..."
+            value={replyContent}
+            onChange={e => setReplyContent(e.target.value)}
+            sx={{ mb: 2 }}
+          />
+          <Collapse in={replyContent.trim().length > 0 || submittingReply}>
+            <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
+              <Button 
+                variant="contained" 
+                onClick={submitReply} 
+                disabled={submittingReply || !replyContent.trim()}
+              >
+                {submittingReply ? 'Posting...' : 'Post Reply'}
+              </Button>
+            </Box>
+          </Collapse>
+        </Paper>
+      )}
+
+      <Typography variant="h6" fontWeight="bold" sx={{ mb: 2 }}>
+        Replies
+      </Typography>
+
+      {/* Render sub-comments */}
+      {replies.length === 0 ? (
+        <Typography variant="body2" color="text.secondary">
+          No replies yet.
+        </Typography>
+      ) : (
+        <Box>
+          {replies.map((comment: any) => (
+             <CommentNode key={comment.id} comment={comment} onReplySuccess={fetchPostAndReplies} />
+          ))}
+        </Box>
+      )}
+
+      {/* Edit Modal */}
+      <Dialog open={editModalOpen} onClose={() => setEditModalOpen(false)} fullWidth maxWidth="sm">
+        <DialogTitle>Edit Comment</DialogTitle>
+        <DialogContent dividers>
+          <TextField 
+            label="Content" fullWidth multiline rows={6} variant="outlined" sx={{ mt: 1 }}
+            value={editContent} onChange={e => setEditContent(e.target.value)}
+          />
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setEditModalOpen(false)}>Cancel</Button>
+          <Button variant="contained" onClick={handleEditSubmit} disabled={submittingEdit || !editContent.trim()}>
+            Save Changes
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+    </Container>
+  );
+}
