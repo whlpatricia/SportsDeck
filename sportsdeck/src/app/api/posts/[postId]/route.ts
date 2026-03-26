@@ -186,8 +186,17 @@ export async function POST(
     let validation = await checkString("content", content, true);
     if (validation.error) return validation.error;
 
-    const comment = await prisma.$transaction(async (tx) => {
+    // Moderation logic outside transaction to avoid timeouts
+    let moderationData = { toxicity_score: 0, reason: "" };
+    try {
+      const moderationResponse = await useGeminiToModerate(content);
+      moderationData = JSON.parse(moderationResponse);
+    } catch (e) {
+      console.error("Moderation parse error:", e);
+    }
+    const { toxicity_score, reason } = moderationData;
 
+    const comment = await prisma.$transaction(async (tx) => {
         let createdComment = await createPost({
             authorId: currentUserId,
             threadId: parent.threadId,
@@ -196,23 +205,13 @@ export async function POST(
             parentId: postId
         }, tx)
 
-        
-        let moderationData = { toxicity_score: 0, reason: "" };
-        try {
-          const moderationResponse = await useGeminiToModerate(content);
-          moderationData = JSON.parse(moderationResponse);
-        } catch (e) {
-          console.error("Moderation parse error:", e);
-        }
-        const { toxicity_score, reason } = moderationData;
-
         // do nothing if moderation failed or not toxic
         if (toxicity_score && Number(toxicity_score) > 6) {
             await tx.report.create({
                 data: {
                     postId: createdComment.id,
-                    reason,
-                    aiScore: toxicity_score,
+                    reason: `New comment moderation: ${reason}`,
+                    aiScore: Number(toxicity_score),
                     reporterId: 1
                 }
             });
@@ -226,8 +225,7 @@ export async function POST(
         await handleSentiment(createdComment.id, parent.threadId, currentUserId, content, tx);
         
         return createdComment;
-
-        });
+    });
 
     
     return NextResponse.json(comment, { status: 201 });
@@ -320,33 +318,36 @@ export async function PATCH(
     const newTitle = title !== undefined ? title : post.history[0]?.title;
     const newContent = content !== undefined ? content : post.history[0]?.content;
 
+    // Moderation logic outside transaction to avoid timeouts
+    let moderationData = { toxicity_score: 0, reason: "" };
+    try {
+      const moderationResponse = await useGeminiToModerate(newContent);
+      moderationData = JSON.parse(moderationResponse);
+    } catch (e) {
+      console.error("Moderation parse error:", e);
+    }
+    const { toxicity_score, reason } = moderationData;
+
+    if (toxicity_score && Number(toxicity_score) > 6) {
+      await prisma.report.create({
+        data: {
+          postId: post.id,
+          reason: `Post edit blocked (toxic content): ${reason}`,
+          aiScore: Number(toxicity_score),
+          reporterId: 1, // System reporter
+        },
+      });
+      await prisma.post.update({
+        where: { id: post.id },
+        data: { isModerated: true },
+      });
+      return NextResponse.json({ 
+        error: "Your edit was blocked due to inappropriate content.",
+        reason: reason 
+      }, { status: 400 });
+    }
+
     const updatedPost = await prisma.$transaction(async (tx) => {
-      // Moderation logic
-      let moderationData = { toxicity_score: 0, reason: "" };
-      try {
-        const moderationResponse = await useGeminiToModerate(newContent);
-        moderationData = JSON.parse(moderationResponse);
-        console.log(moderationData);
-      } catch (e) {
-        console.error("Moderation parse error:", e);
-      }
-      const { toxicity_score, reason } = moderationData;
-
-      if (toxicity_score && Number(toxicity_score) > 6) {
-        await tx.report.create({
-          data: {
-            postId: post.id,
-            reason: `Post edit: ${reason}`,
-            aiScore: toxicity_score,
-            reporterId: 1, // System reporter
-          },
-        });
-        await tx.post.update({
-          where: { id: post.id },
-          data: { isModerated: true },
-        });
-      }
-
       // Create new history entry to preserve old versions
       await tx.postHistory.create({
         data: {

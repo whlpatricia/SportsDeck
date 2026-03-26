@@ -40,6 +40,20 @@ export const getTheme = (mode: PaletteMode) => createTheme({
         },
       },
     },
+    MuiAlert: {
+      styleOverrides: {
+        root: {
+          borderRadius: '8px',
+        },
+        standardError: ({ theme }: { theme: any }) => ({
+          ...(theme.palette.mode === 'dark' && {
+            backgroundColor: 'rgba(239, 68, 68, 0.2)', 
+            color: '#fca5a5',
+            border: '1px solid rgba(239, 68, 68, 0.5)',
+          }),
+        }),
+      },
+    },
   },
 });
 

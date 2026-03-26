@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { 
   Container, Typography, Box, Paper, CircularProgress, Avatar, Tooltip, Button, TextField,
-  Dialog, DialogTitle, DialogContent, DialogActions, Collapse, IconButton
+  Dialog, DialogTitle, DialogContent, DialogActions, Collapse, IconButton, Alert
 } from '@mui/material';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import AccessTimeIcon from '@mui/icons-material/AccessTime';
@@ -12,6 +12,7 @@ import PollIcon from '@mui/icons-material/Poll';
 import { useParams, useRouter } from 'next/navigation';
 import { useAuth } from '@/components/AuthProvider';
 import CommentNode from '@/components/CommentNode';
+import HistoryTimeline from '@/components/HistoryTimeline';
 
 const formatDate = (dateString: string) => {
   return new Date(dateString).toLocaleDateString(undefined, { 
@@ -39,6 +40,41 @@ export default function PostDetailPage() {
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [editContent, setEditContent] = useState('');
   const [submittingEdit, setSubmittingEdit] = useState(false);
+  const [editError, setEditError] = useState('');
+
+  // Translation State
+  const [isTranslated, setIsTranslated] = useState(false);
+  const [translatedContent, setTranslatedContent] = useState<{title: string | null, content: string} | null>(null);
+  const [isTranslating, setIsTranslating] = useState(false);
+
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [previewVersion, setPreviewVersion] = useState<any>(null);
+
+  const handleTranslate = async () => {
+    if (isTranslated) {
+      setIsTranslated(false);
+      return;
+    }
+
+    if (translatedContent) {
+      setIsTranslated(true);
+      return;
+    }
+
+    setIsTranslating(true);
+    try {
+      const res = await fetch(`/api/posts/${post.id}/translation`);
+      const data = await res.json();
+      if (res.ok && data.translation) {
+        setTranslatedContent(data.translation);
+        setIsTranslated(true);
+      }
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setIsTranslating(false);
+    }
+  };
 
   const fetchPostAndReplies = async () => {
     try {
@@ -120,6 +156,7 @@ export default function PostDetailPage() {
   const handleEditSubmit = async () => {
     if (!editContent.trim()) return;
     setSubmittingEdit(true);
+    setEditError('');
     try {
       const res = await fetch(`/api/posts/${post.id}`, {
         method: 'PATCH',
@@ -129,11 +166,15 @@ export default function PostDetailPage() {
         },
         body: JSON.stringify({ content: editContent })
       });
+      const data = await res.json();
       if (res.ok) {
         setEditModalOpen(false);
         fetchPostAndReplies(); 
+      } else {
+        setEditError(data.error + (data.reason ? ` Reason: ${data.reason}` : ''));
       }
     } catch (e) {
+      setEditError('An unexpected error occurred.');
       console.error(e);
     } finally {
       setSubmittingEdit(false);
@@ -142,6 +183,7 @@ export default function PostDetailPage() {
 
   const openEditModal = () => {
     setEditContent(history?.content || '');
+    setEditError('');
     setEditModalOpen(true);
   };
 
@@ -182,13 +224,48 @@ export default function PostDetailPage() {
         </Box>
 
         <Typography variant="body1" sx={{ whiteSpace: 'pre-wrap', mb: 4, lineHeight: 1.6, fontSize: '1.1rem' }}>
-          {history?.content}
+          {previewVersion 
+            ? previewVersion.content 
+            : (isTranslated && translatedContent ? translatedContent.content : history?.content)}
         </Typography>
+
+        {historyOpen && (
+          <HistoryTimeline 
+            postId={post.id} 
+            onVersionSelect={(v) => setPreviewVersion(v)} 
+            onClose={() => {
+              setHistoryOpen(false);
+              setPreviewVersion(null);
+            }} 
+          />
+        )}
+
+        <Box sx={{ display: 'flex', gap: 1, mb: 2 }}>
+          <Button 
+            variant="outlined" 
+            size="small" 
+            onClick={handleTranslate}
+            disabled={isTranslating}
+          >
+            {isTranslating ? <CircularProgress size={16} /> : (isTranslated ? 'See Original' : 'Translate')}
+          </Button>
+
+          <Button 
+            variant="outlined" 
+            size="small" 
+            onClick={() => {
+              setHistoryOpen(!historyOpen);
+              if (historyOpen) setPreviewVersion(null);
+            }}
+          >
+            {historyOpen ? 'Close History' : 'View History'}
+          </Button>
+        </Box>
 
         <Button 
           variant="text" 
           onClick={() => router.push(`/threads/${post.threadId}`)}
-          sx={{ mt: 2 }}
+          sx={{ mt: 2, display: 'block' }}
         >
           View Full Thread Context →
         </Button>
@@ -244,6 +321,11 @@ export default function PostDetailPage() {
       <Dialog open={editModalOpen} onClose={() => setEditModalOpen(false)} fullWidth maxWidth="sm">
         <DialogTitle>Edit Comment</DialogTitle>
         <DialogContent dividers>
+          {editError && (
+            <Alert severity="error" sx={{ mb: 2 }}>
+              {editError}
+            </Alert>
+          )}
           <TextField 
             label="Content" fullWidth multiline rows={6} variant="outlined" sx={{ mt: 1 }}
             value={editContent} onChange={e => setEditContent(e.target.value)}
@@ -252,7 +334,7 @@ export default function PostDetailPage() {
         <DialogActions>
           <Button onClick={() => setEditModalOpen(false)}>Cancel</Button>
           <Button variant="contained" onClick={handleEditSubmit} disabled={submittingEdit || !editContent.trim()}>
-            Save Changes
+            {submittingEdit ? 'Saving...' : 'Save Changes'}
           </Button>
         </DialogActions>
       </Dialog>

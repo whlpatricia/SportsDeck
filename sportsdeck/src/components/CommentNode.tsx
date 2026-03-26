@@ -8,12 +8,13 @@ import EditIcon from '@mui/icons-material/Edit';
 import PollIcon from '@mui/icons-material/Poll';
 import { 
   Box, Paper, Avatar, Typography, Button, Collapse, TextField, CircularProgress,
-  IconButton, Tooltip, Dialog, DialogTitle, DialogContent, DialogActions
+  IconButton, Tooltip, Dialog, DialogTitle, DialogContent, DialogActions, Alert
 } from '@mui/material';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/components/AuthProvider';
 import PollWidget from '@/components/PollWidget';
+import HistoryTimeline from '@/components/HistoryTimeline';
 
 const formatDate = (dateString: string) => {
   return new Date(dateString).toLocaleDateString(undefined, { 
@@ -46,6 +47,7 @@ export default function CommentNode({
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [editContent, setEditContent] = useState('');
   const [submittingEdit, setSubmittingEdit] = useState(false);
+  const [editError, setEditError] = useState('');
 
   const [pollModalOpen, setPollModalOpen] = useState(false);
   const [pollQuestion, setPollQuestion] = useState('');
@@ -53,10 +55,44 @@ export default function CommentNode({
   const [pollOptions, setPollOptions] = useState<string[]>(['', '']);
   const [submittingPoll, setSubmittingPoll] = useState(false);
   
+  const [isTranslated, setIsTranslated] = useState(false);
+  const [translatedContent, setTranslatedContent] = useState<{title: string | null, content: string} | null>(null);
+  const [isTranslating, setIsTranslating] = useState(false);
+
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [previewVersion, setPreviewVersion] = useState<any>(null);
+  
   const MAX_DEPTH = 5; // 0 to 5 = 6 levels of nesting
   const isOwner = user && user.id === comment.authorId;
   const polls = comment.polls || [];
   
+  const handleTranslate = async (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (isTranslated) {
+      setIsTranslated(false);
+      return;
+    }
+
+    if (translatedContent) {
+      setIsTranslated(true);
+      return;
+    }
+
+    setIsTranslating(true);
+    try {
+      const res = await fetch(`/api/posts/${comment.id}/translation`);
+      const data = await res.json();
+      if (res.ok && data.translation) {
+        setTranslatedContent(data.translation);
+        setIsTranslated(true);
+      }
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setIsTranslating(false);
+    }
+  };
+
   const fetchReplies = async () => {
     setLoadingReplies(true);
     try {
@@ -112,6 +148,7 @@ export default function CommentNode({
   const handleEditSubmit = async () => {
     if (!editContent.trim()) return;
     setSubmittingEdit(true);
+    setEditError('');
     try {
       const res = await fetch(`/api/posts/${comment.id}`, {
         method: 'PATCH',
@@ -121,11 +158,15 @@ export default function CommentNode({
         },
         body: JSON.stringify({ content: editContent })
       });
+      const data = await res.json();
       if (res.ok) {
         setEditModalOpen(false);
         onReplySuccess();
+      } else {
+        setEditError(data.error + (data.reason ? ` Reason: ${data.reason}` : ''));
       }
     } catch (e) {
+      setEditError('An unexpected error occurred.');
       console.error(e);
     } finally {
       setSubmittingEdit(false);
@@ -164,6 +205,7 @@ export default function CommentNode({
   const openEditModal = (e: React.MouseEvent) => {
     e.stopPropagation();
     setEditContent(comment.history?.[0]?.content || '');
+    setEditError('');
     setEditModalOpen(true);
   };
 
@@ -220,8 +262,23 @@ export default function CommentNode({
         </Box>
 
         <Typography variant="body2" sx={{ whiteSpace: 'pre-wrap', mb: 1 }}>
-          {comment.history?.[0]?.content}
+          {previewVersion 
+            ? previewVersion.content 
+            : (isTranslated && translatedContent ? translatedContent.content : comment.history?.[0]?.content)}
         </Typography>
+
+        {historyOpen && (
+          <Box onClick={(e) => e.stopPropagation()}>
+            <HistoryTimeline 
+              postId={comment.id} 
+              onVersionSelect={(v) => setPreviewVersion(v)} 
+              onClose={() => {
+                setHistoryOpen(false);
+                setPreviewVersion(null);
+              }} 
+            />
+          </Box>
+        )}
 
         {polls.length > 0 && (
           <Box onClick={(e) => e.stopPropagation()} sx={{ mb: 2 }}>
@@ -244,6 +301,25 @@ export default function CommentNode({
               Reply
             </Button>
           )}
+
+          <Button 
+            size="small" 
+            onClick={handleTranslate}
+            disabled={isTranslating}
+          >
+            {isTranslating ? <CircularProgress size={16} /> : (isTranslated ? 'See Original' : 'Translate')}
+          </Button>
+
+          <Button 
+            size="small" 
+            onClick={(e) => {
+              e.stopPropagation();
+              setHistoryOpen(!historyOpen);
+              if (historyOpen) setPreviewVersion(null);
+            }}
+          >
+            {historyOpen ? 'Close History' : 'View History'}
+          </Button>
           
           {replyCount > 0 && depth < MAX_DEPTH && (
             <Button 
@@ -312,6 +388,11 @@ export default function CommentNode({
       <Dialog open={editModalOpen} onClose={() => setEditModalOpen(false)} fullWidth maxWidth="sm" onClick={(e) => e.stopPropagation()}>
         <DialogTitle>Edit Comment</DialogTitle>
         <DialogContent dividers>
+          {editError && (
+            <Alert severity="error" sx={{ mb: 2 }}>
+              {editError}
+            </Alert>
+          )}
           <TextField 
             label="Content" fullWidth multiline rows={4} variant="outlined" sx={{ mt: 1 }}
             value={editContent} onChange={e => setEditContent(e.target.value)}
@@ -320,7 +401,7 @@ export default function CommentNode({
         <DialogActions>
           <Button onClick={() => setEditModalOpen(false)}>Cancel</Button>
           <Button variant="contained" onClick={handleEditSubmit} disabled={submittingEdit || !editContent.trim()}>
-            Save Changes
+            {submittingEdit ? 'Saving...' : 'Save Changes'}
           </Button>
         </DialogActions>
       </Dialog>

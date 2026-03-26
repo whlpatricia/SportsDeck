@@ -17,6 +17,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { useAuth } from '@/components/AuthProvider';
 import PollWidget from '@/components/PollWidget';
 import CommentNode from '@/components/CommentNode';
+import HistoryTimeline from '@/components/HistoryTimeline';
 
 const formatDate = (dateString: string) => {
   return new Date(dateString).toLocaleDateString(undefined, { 
@@ -44,6 +45,7 @@ export default function ThreadDetailPage() {
   const [editTitle, setEditTitle] = useState('');
   const [editContent, setEditContent] = useState('');
   const [submittingEdit, setSubmittingEdit] = useState(false);
+  const [editError, setEditError] = useState('');
 
   // Poll State
   const [pollModalOpen, setPollModalOpen] = useState(false);
@@ -51,6 +53,40 @@ export default function ThreadDetailPage() {
   const [pollDeadline, setPollDeadline] = useState('');
   const [pollOptions, setPollOptions] = useState<string[]>(['', '']);
   const [submittingPoll, setSubmittingPoll] = useState(false);
+
+  // Translation State
+  const [isTranslated, setIsTranslated] = useState(false);
+  const [translatedContent, setTranslatedContent] = useState<{title: string | null, content: string} | null>(null);
+  const [isTranslating, setIsTranslating] = useState(false);
+
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [previewVersion, setPreviewVersion] = useState<any>(null);
+
+  const handleTranslate = async () => {
+    if (isTranslated) {
+      setIsTranslated(false);
+      return;
+    }
+
+    if (translatedContent) {
+      setIsTranslated(true);
+      return;
+    }
+
+    setIsTranslating(true);
+    try {
+      const res = await fetch(`/api/posts/${mainPost.id}/translation`);
+      const data = await res.json();
+      if (res.ok && data.translation) {
+        setTranslatedContent(data.translation);
+        setIsTranslated(true);
+      }
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setIsTranslating(false);
+    }
+  };
 
   const fetchThread = async () => {
     try {
@@ -127,6 +163,7 @@ export default function ThreadDetailPage() {
   const handleEditSubmit = async () => {
     if (!editTitle.trim() || !editContent.trim()) return;
     setSubmittingEdit(true);
+    setEditError('');
     try {
       const res = await fetch(`/api/posts/${mainPost.id}`, {
         method: 'PATCH',
@@ -136,11 +173,15 @@ export default function ThreadDetailPage() {
         },
         body: JSON.stringify({ title: editTitle, content: editContent })
       });
+      const data = await res.json();
       if (res.ok) {
         setEditModalOpen(false);
         fetchThread(); // Refresh to see updated content
+      } else {
+        setEditError(data.error + (data.reason ? ` Reason: ${data.reason}` : ''));
       }
     } catch (e) {
+      setEditError('An unexpected error occurred.');
       console.error(e);
     } finally {
       setSubmittingEdit(false);
@@ -179,6 +220,7 @@ export default function ThreadDetailPage() {
   const openEditModal = () => {
     setEditTitle(history.title || '');
     setEditContent(history.content || '');
+    setEditError('');
     setEditModalOpen(true);
   };
 
@@ -237,17 +279,54 @@ export default function ThreadDetailPage() {
         </Box>
 
         <Typography variant="h4" fontWeight="bold" gutterBottom>
-          {history?.title}
+          {previewVersion 
+            ? (previewVersion.title || history?.title) 
+            : (isTranslated && translatedContent?.title ? translatedContent.title : history?.title)}
         </Typography>
 
         <Typography variant="body1" sx={{ whiteSpace: 'pre-wrap', mb: 4, lineHeight: 1.6 }}>
-          {history?.content}
+          {previewVersion 
+            ? previewVersion.content 
+            : (isTranslated && translatedContent ? translatedContent.content : history?.content)}
         </Typography>
+
+        {historyOpen && (
+          <HistoryTimeline 
+            postId={mainPost.id} 
+            onVersionSelect={(v) => setPreviewVersion(v)} 
+            onClose={() => {
+              setHistoryOpen(false);
+              setPreviewVersion(null);
+            }} 
+          />
+        )}
 
         <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mb: 3 }}>
           {thread.tags?.map((tag: any) => (
             <Chip key={tag.id} label={tag.name} variant="outlined" />
           ))}
+        </Box>
+
+        <Box sx={{ display: 'flex', gap: 1, mb: 2 }}>
+          <Button 
+            variant="outlined" 
+            size="small" 
+            onClick={handleTranslate}
+            disabled={isTranslating}
+          >
+            {isTranslating ? <CircularProgress size={16} /> : (isTranslated ? 'See Original' : 'Translate')}
+          </Button>
+
+          <Button 
+            variant="outlined" 
+            size="small" 
+            onClick={() => {
+              setHistoryOpen(!historyOpen);
+              if (historyOpen) setPreviewVersion(null);
+            }}
+          >
+            {historyOpen ? 'Close History' : 'View History'}
+          </Button>
         </Box>
 
         {/* Existing Polls */}
@@ -316,6 +395,11 @@ export default function ThreadDetailPage() {
       <Dialog open={editModalOpen} onClose={() => setEditModalOpen(false)} fullWidth maxWidth="sm">
         <DialogTitle>Edit Post</DialogTitle>
         <DialogContent dividers>
+          {editError && (
+            <Alert severity="error" sx={{ mb: 2 }}>
+              {editError}
+            </Alert>
+          )}
           <TextField 
             label="Title" fullWidth variant="outlined" sx={{ mb: 2, mt: 1 }}
             value={editTitle} onChange={e => setEditTitle(e.target.value)}
@@ -328,7 +412,7 @@ export default function ThreadDetailPage() {
         <DialogActions>
           <Button onClick={() => setEditModalOpen(false)}>Cancel</Button>
           <Button variant="contained" onClick={handleEditSubmit} disabled={submittingEdit || !editTitle.trim() || !editContent.trim()}>
-            Save Changes
+            {submittingEdit ? 'Saving...' : 'Save Changes'}
           </Button>
         </DialogActions>
       </Dialog>
