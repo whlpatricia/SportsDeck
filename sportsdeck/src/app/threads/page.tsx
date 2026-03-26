@@ -238,15 +238,14 @@ export default function ThreadsPage() {
           </Tooltip>
           
           <Box sx={{ flexGrow: 1 }}>
-            <Box component={Link} href={`/threads/${thread.id}`} sx={{ textDecoration: 'none', color: 'inherit' }}>
+            <Box component={Link} href={isDigest ? "/digests" : `/threads/${thread.id}`} sx={{ textDecoration: 'none', color: 'inherit' }}>
               <Typography variant="h6" fontWeight="bold" gutterBottom sx={{ 
                 color: isDigest ? 'primary.dark' : 'text.primary',
                 '&:hover': { textDecoration: 'underline' }
               }}>
                 {isDigest && "📌 "}{history.title || 'Untitled Thread'}
               </Typography>
-            </Box>
-            
+            </Box>            
             <Typography variant="body2" color="text.secondary" sx={{ 
               mb: 2, 
               display: '-webkit-box', 
