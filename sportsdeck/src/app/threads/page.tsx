@@ -231,7 +231,16 @@ export default function ThreadsPage() {
              <Avatar 
                src={thread.author?.avatar} 
                alt={thread.author?.username}
-               sx={{ width: 40, height: 40, border: isDigest ? '2px solid primary.main' : 'none' }}
+               sx={{ 
+                 width: 40, 
+                 height: 40, 
+                 border: isDigest ? '2px solid primary.main' : 'none',
+                 cursor: 'pointer'
+               }}
+               onClick={(e) => {
+                 e.stopPropagation();
+                 router.push(`/user/${thread.authorId}/profile`);
+               }}
              >
                {thread.author?.username?.charAt(0).toUpperCase()}
              </Avatar>
@@ -264,7 +273,20 @@ export default function ThreadsPage() {
                  </Typography>
               </Box>
               
-              <Typography variant="caption" fontWeight="medium" color="text.secondary" sx={{ mr: 1 }}>
+              <Typography 
+                variant="caption" 
+                fontWeight="medium" 
+                color="text.secondary" 
+                sx={{ 
+                  mr: 1, 
+                  cursor: 'pointer',
+                  '&:hover': { color: 'primary.main', textDecoration: 'underline' }
+                }}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  router.push(`/user/${thread.authorId}/profile`);
+                }}
+              >
                  By {thread.author?.username}
               </Typography>
               

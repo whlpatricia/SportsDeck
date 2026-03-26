@@ -104,6 +104,13 @@ export async function GET(
               isHidden: false,
             },
             include: {
+                author: {
+                    select: {
+                        id: true,
+                        username: true,
+                        avatar: true
+                    }
+                },
                 polls: {
                   where: { isDeleted: false },
                   include: {

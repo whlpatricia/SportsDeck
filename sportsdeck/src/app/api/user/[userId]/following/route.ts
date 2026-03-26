@@ -11,9 +11,6 @@ export async function GET(req: Request, { params }: { params: Promise<{ userId: 
   const pageSizeParam = searchParams.get("pageSize");
   const pageParam = searchParams.get("page");
 
-  const { error: authError } = await getAuthUser(req);
-  if (authError) return authError;
-
   try {
     const user = await prisma.user.findUnique({
       where: { id: targetUserId },
@@ -45,7 +42,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ userId: 
       {
         following: {
           ...following,
-          items: following.items.map((f) => (f as { following: unknown }).following),
+          items: following.data.map((f) => (f as { following: unknown }).following),
         },
       },
       { status: 200 },
