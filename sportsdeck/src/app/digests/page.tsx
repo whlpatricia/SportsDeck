@@ -283,12 +283,25 @@ export default function DigestPage() {
       <Paper elevation={2} sx={{ p: 4, mb: 4, borderRadius: 2 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 3 }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-            <Avatar src={author?.avatar} alt={author?.username} sx={{ width: 56, height: 56 }}>
+            <Avatar 
+              src={author?.avatar} 
+              alt={author?.username} 
+              sx={{ width: 56, height: 56, cursor: 'pointer' }}
+              onClick={() => router.push(`/user/${mainPost.authorId}/profile`)}
+            >
               {author?.username?.charAt(0).toUpperCase()}
             </Avatar>
             <Box>
               <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                <Typography variant="subtitle1" fontWeight="bold">
+                <Typography 
+                  variant="subtitle1" 
+                  fontWeight="bold"
+                  sx={{ 
+                    cursor: 'pointer',
+                    '&:hover': { color: 'primary.main', textDecoration: 'underline' }
+                  }}
+                  onClick={() => router.push(`/user/${mainPost.authorId}/profile`)}
+                >
                   {author?.username}
                 </Typography>
                 <FollowButton targetUserId={mainPost.authorId} />

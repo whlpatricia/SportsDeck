@@ -244,10 +244,30 @@ export default function CommentNode({
       >
         <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1 }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-            <Avatar src={comment.author?.avatar} sx={{ width: 24, height: 24, fontSize: '0.8rem' }}>
+            <Avatar 
+              src={comment.author?.avatar} 
+              sx={{ width: 24, height: 24, fontSize: '0.8rem', cursor: 'pointer' }}
+              onClick={(e) => {
+                e.stopPropagation();
+                router.push(`/user/${comment.authorId}/profile`);
+              }}
+            >
               {comment.author?.username?.charAt(0).toUpperCase()}
             </Avatar>
-            <Typography variant="subtitle2" fontWeight="bold">{comment.author?.username}</Typography>
+            <Typography 
+              variant="subtitle2" 
+              fontWeight="bold"
+              sx={{ 
+                cursor: 'pointer',
+                '&:hover': { color: 'primary.main', textDecoration: 'underline' }
+              }}
+              onClick={(e) => {
+                e.stopPropagation();
+                router.push(`/user/${comment.authorId}/profile`);
+              }}
+            >
+              {comment.author?.username}
+            </Typography>
             <FollowButton targetUserId={comment.authorId} />
             <Typography variant="caption" color="text.secondary">• {formatDate(comment.createdAt)}</Typography>
           </Box>

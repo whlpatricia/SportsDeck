@@ -202,12 +202,25 @@ export default function PostDetailPage() {
       <Paper elevation={2} sx={{ p: 4, mb: 4, borderRadius: 2, borderLeft: '4px solid', borderColor: 'primary.main' }}>
         <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 3 }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-            <Avatar src={post.author?.avatar} alt={post.author?.username} sx={{ width: 48, height: 48 }}>
+            <Avatar 
+              src={post.author?.avatar} 
+              alt={post.author?.username} 
+              sx={{ width: 48, height: 48, cursor: 'pointer' }}
+              onClick={() => router.push(`/user/${post.authorId}/profile`)}
+            >
               {post.author?.username?.charAt(0).toUpperCase()}
             </Avatar>
             <Box>
               <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                <Typography variant="subtitle1" fontWeight="bold">
+                <Typography 
+                  variant="subtitle1" 
+                  fontWeight="bold"
+                  sx={{ 
+                    cursor: 'pointer',
+                    '&:hover': { color: 'primary.main', textDecoration: 'underline' }
+                  }}
+                  onClick={() => router.push(`/user/${post.authorId}/profile`)}
+                >
                   {post.author?.username}
                 </Typography>
                 <FollowButton targetUserId={post.authorId} />
