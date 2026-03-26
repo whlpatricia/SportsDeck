@@ -35,6 +35,12 @@ export default function Navbar() {
         </Box>
 
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+          <Button component={Link} href="/threads" color="inherit">
+            Threads
+          </Button>
+          <Button component={Link} href="/digests" color="inherit">
+            Digests
+          </Button>
           <Box sx={{ display: 'flex', alignItems: 'center' }}>
             {mode === 'light' ? <LightModeIcon fontSize="small" /> : <DarkModeIcon fontSize="small" />}
             <Switch

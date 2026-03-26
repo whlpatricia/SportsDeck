@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import ReactMarkdown from 'react-markdown';
 import ReplyIcon from '@mui/icons-material/Reply';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import ExpandLessIcon from '@mui/icons-material/ExpandLess';
@@ -261,11 +262,29 @@ export default function CommentNode({
           )}
         </Box>
 
-        <Typography variant="body2" sx={{ whiteSpace: 'pre-wrap', mb: 1 }}>
-          {previewVersion 
-            ? previewVersion.content 
-            : (isTranslated && translatedContent ? translatedContent.content : comment.history?.[0]?.content)}
-        </Typography>
+        {isDigest ? (
+          <Box sx={{ mb: 1, '& p': { mb: 2, lineHeight: 1.6 }, '& h3': { mt: 3, mb: 1 } }}>
+            <ReactMarkdown
+              components={{
+                h3: ({node, ...props}) => <Typography variant="h6" fontWeight="bold" {...props} />,
+                p: ({node, ...props}) => <Typography variant="body2" {...props} />,
+                hr: ({node, ...props}) => <Box component="hr" sx={{ my: 2, borderColor: 'divider' }} {...props} />,
+                li: ({node, ...props}) => <Box component="li" sx={{ mb: 0.5 }}><Typography variant="body2" component="span" {...props} /></Box>,
+                ul: ({node, ...props}) => <Box component="ul" sx={{ mb: 1 }} {...props} />,
+              }}
+            >
+              {previewVersion 
+                ? previewVersion.content 
+                : (isTranslated && translatedContent ? translatedContent.content : comment.history?.[0]?.content)}
+            </ReactMarkdown>
+          </Box>
+        ) : (
+          <Typography variant="body2" sx={{ whiteSpace: 'pre-wrap', mb: 1 }}>
+            {previewVersion 
+              ? previewVersion.content 
+              : (isTranslated && translatedContent ? translatedContent.content : comment.history?.[0]?.content)}
+          </Typography>
+        )}
 
         {historyOpen && (
           <Box onClick={(e) => e.stopPropagation()}>
