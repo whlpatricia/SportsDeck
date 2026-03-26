@@ -17,16 +17,25 @@ export async function GET(request: NextRequest) {
         .filter((tagId) => Number.isInteger(tagId) && tagId > 0)
     )
   );
+  
+  const tagNamesParam = params.get("tagNames");
+  const tagNamesList = tagNamesParam ? tagNamesParam.split(',').map(t => t.trim().toLowerCase()).filter(Boolean) : [];
+
   const authorIdParam = Number(params.get("authorId")) || null;
   const teamIdParam = Number(params.get("teamId")) || null;
   const matchIdParam = Number(params.get("matchId")) || null;
+  const authorNameParam = params.get("authorName");
+  const teamNameParam = params.get("teamName");
   const pageParam = params.get("page");
   const pageSizeParam = params.get("pageSize");
   const titleParam = params.get("title");
+  
+  const dateFromParam = params.get("dateFrom");
+  const dateToParam = params.get("dateTo");
 
   const threads = await paginatedFindMany({
     modelName: "DiscussionThread",
-    orderBy: { updatedAt: "desc" },
+    orderBy: { createdAt: "desc" },
     include: {
       author: { select: { id: true, avatar: true, username: true }},
       team: true,
@@ -52,6 +61,32 @@ export async function GET(request: NextRequest) {
       ...(authorIdParam && {authorId: authorIdParam}),
       ...(teamIdParam && {teamId: teamIdParam}),
       ...(matchIdParam && {matchId: matchIdParam}),
+      ...(authorNameParam && {
+        author: {
+          username: {
+            contains: authorNameParam,
+          }
+        }
+      }),
+      ...(teamNameParam && {
+        OR: [
+          {
+            team: {
+              name: {
+                contains: teamNameParam,
+              }
+            }
+          },
+          {
+            match: {
+              OR: [
+                { homeTeam: { name: { contains: teamNameParam } } },
+                { awayTeam: { name: { contains: teamNameParam } } }
+              ]
+            }
+          }
+        ]
+      }),
       ...(titleParam && {
         mainPost: {
           history: {
@@ -65,6 +100,15 @@ export async function GET(request: NextRequest) {
       }),
       ...(tagIds.length > 0 && {
         AND: tagIds.map((tagId) => ({ tags: { some: { id: tagId } } })),
+      }),
+      ...(tagNamesList.length > 0 && {
+        AND: tagNamesList.map((tagName) => ({ tags: { some: { name: tagName } } })),
+      }),
+      ...((dateFromParam || dateToParam) && {
+        createdAt: {
+          ...(dateFromParam && { gte: new Date(dateFromParam) }),
+          ...(dateToParam && { lte: new Date(dateToParam) }),
+        }
       }),
     },
     // invalid page/pageSize will result in default args
@@ -88,7 +132,13 @@ export async function POST(request: Request) {
   
   const teamId = body.teamId;
   const matchId = body.matchId;
-  const tags = body.tags || []; // expect [1,2] meaning tagId=1,2
+  const tags = body.tags || []; // array of strings
+  const title = body.title;
+  const content = body.content;
+
+  if (authorId !== 1 && (!title || !content)) {
+    return NextResponse.json({ error: "title and content are required" }, { status: 400 });
+  }
 
   let validation = await checkAuthor(authorId, true);
   if (validation.error) return validation.error;
@@ -99,16 +149,36 @@ export async function POST(request: Request) {
   validation = await checkMatch(matchId, false);
   if (validation.error) return validation.error;
 
-  validation = await checkTags(tags, false);
-  if (validation.error) return validation.error;
-  const tagIds = [...new Set(tags.map((tagId: unknown) => Number(tagId)))];
-
   if (matchId && teamId) {
     return NextResponse.json({ error: "a thread cannot be associated with both a team and a match" }, { status: 400 });
   }
 
   try {
     const thread = await prisma.$transaction(async (tx) => {
+      // Find or create tags
+      const tagIds: number[] = [];
+      const restrictedTags = ["match", "daily digest", "digest"];
+      
+      if (Array.isArray(tags)) {
+        for (const tagName of tags) {
+          if (typeof tagName === 'string' && tagName.trim() !== '') {
+            const normalizedName = tagName.toLowerCase().trim();
+            
+            // Restrict specific tags for non-system users
+            if (authorId !== 1 && restrictedTags.includes(normalizedName)) {
+              throw new Error(`TAG_RESTRICTED:${normalizedName}`);
+            }
+
+            const tag = await tx.tag.upsert({
+              where: { name: normalizedName },
+              update: {},
+              create: { name: normalizedName },
+            });
+            tagIds.push(tag.id);
+          }
+        }
+      }
+
       // Required FK cycle: DiscussionThread.mainPostId -> Post.id and Post.threadId -> DiscussionThread.id.
       // Defer FK checks so both records can be created and linked in one transaction.
       await tx.$executeRawUnsafe("PRAGMA defer_foreign_keys = ON");
@@ -132,17 +202,17 @@ export async function POST(request: Request) {
       });
 
       // create associated main post
-      let postTitle = "PLACEHOLDER TITLE";
-      let content = "PLACEHOLDER CONTENT";
+      let postTitle = title || "PLACEHOLDER TITLE";
+      let postContent = content || "PLACEHOLDER CONTENT";
 
-      if (authorId == 1) { // automated post
+      if (authorId == 1 && matchId && !title) { // automated post fallback
         const currentMatch = await tx.match.findUnique({ where: { id: matchId } });
         const homeTeam = await tx.team.findUnique({ where: { id: currentMatch?.homeTeamId } });
         const awayTeam = await tx.team.findUnique({ where: { id: currentMatch?.awayTeamId } });
         const homeTeamName = homeTeam?.name;
         const awayTeamName = awayTeam?.name;
         postTitle = `Mega thread for upcoming match between ${homeTeamName} and ${awayTeamName}`;
-        content = "Who would win?";
+        postContent = "Who would win?";
       }
 
       const mainPost = await tx.post.create({
@@ -155,7 +225,7 @@ export async function POST(request: Request) {
       await tx.postHistory.create({
         data: {
           title: postTitle.trim(),
-          content: content.trim(),
+          content: postContent.trim(),
           postId: mainPost.id,
         },
       });
@@ -163,6 +233,7 @@ export async function POST(request: Request) {
       const updatedThread = await tx.discussionThread.update({
         where: { id: createdThread.id },
         data: { mainPostId: mainPost.id },
+        include: { tags: true }
       });
 
       return updatedThread;
@@ -170,6 +241,10 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ thread }, { status: 201 });
   } catch (error) {
+    if (error instanceof Error && error.message.startsWith('TAG_RESTRICTED')) {
+      const tag = error.message.split(':')[1];
+      return NextResponse.json({ error: `You do not have permission to use the '${tag}' tag.` }, { status: 403 });
+    }
     const e = error as { code?: string };
     if (e.code === "P2002") {
       return NextResponse.json({ error: "a thread with this match already exists" }, { status: 409 });

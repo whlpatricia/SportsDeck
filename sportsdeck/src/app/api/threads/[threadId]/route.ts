@@ -38,7 +38,15 @@ export async function GET(
                             }
                         },
                         polls: {
-                          where: { isDeleted: false }
+                          where: { isDeleted: false },
+                          include: {
+                            options: {
+                              include: {
+                                _count: { select: { votes: true } },
+                                votes: { select: { userId: true } }
+                              }
+                            }
+                          }
                         },
                     },
                     },
@@ -63,7 +71,17 @@ export async function GET(
                 },
             },
             include: {
-                polls: true,
+                polls: {
+                  where: { isDeleted: false },
+                  include: {
+                    options: {
+                      include: {
+                        _count: { select: { votes: true } },
+                        votes: { select: { userId: true } }
+                      }
+                    }
+                  }
+                },
                 author: {
                     select: {
                         username: true,
@@ -77,12 +95,16 @@ export async function GET(
                         content: true
                     },
                 },
+                _count: {
+                    select: { comments: true }
+                }
             },
         });
 
         return NextResponse.json({ 
           mainPost: thread.mainPost,
-          comments: posts
+          comments: posts,
+          tags: thread.tags
          });
 
     } catch {

@@ -1,5 +1,5 @@
 import { Prisma } from "../../prisma/generated/client";
-import { prismaService, PrismaService } from "./prisma.service";
+import { prisma } from "../../prisma/db";
 
 const DEFAULT_PAGE_SIZE = 10;
 const MAX_PAGE_SIZE = 50;
@@ -8,7 +8,7 @@ type ModelNames = (typeof Prisma.ModelName)[keyof typeof Prisma.ModelName];
 type PrismaOperations<ModelName extends ModelNames> = Prisma.TypeMap['model'][ModelName]['operations'];
 type PrismaFindManyArgs<ModelName extends ModelNames> = PrismaOperations<ModelName>['findMany']['args'];
 type PrismaCountArgs<ModelName extends ModelNames> = PrismaOperations<ModelName>['count']['args'];
-type DelegateKey<ModelName extends ModelNames> = Uncapitalize<ModelName> & keyof PrismaService;
+type DelegateKey<ModelName extends ModelNames> = Uncapitalize<ModelName>;
 type DelegateFor<ModelName extends ModelNames> = {
     count(args?: PrismaCountArgs<ModelName>): Promise<number>;
     findMany(args?: PrismaFindManyArgs<ModelName>): Promise<unknown[]>;
@@ -36,7 +36,7 @@ export default async function paginatedFindMany<ModelName extends ModelNames>({
     include,
 }: PaginationOptions<ModelName>) {
     const key = toDelegateKey(modelName);
-    const db = prismaService[key] as DelegateFor<ModelName>;
+    const db = prisma[key as keyof typeof prisma] as unknown as DelegateFor<ModelName>;
     const totalCount = await db.count({ where } as PrismaCountArgs<ModelName>);
 
     if (pageSize > MAX_PAGE_SIZE) pageSize = MAX_PAGE_SIZE;
@@ -50,10 +50,12 @@ export default async function paginatedFindMany<ModelName extends ModelNames>({
     const items = await db.findMany(findManyArgs);
 
     return {
-      items,
-      totalCount,
-      page,
-      pageSize,
-      totalPages: Math.ceil(totalCount / pageSize),
+      data: items,
+      pagination: {
+        totalCount,
+        page,
+        pageSize,
+        totalPages: Math.ceil(totalCount / pageSize),
+      }
     };
 }
