@@ -10,6 +10,7 @@ interface AuthContextType {
   logout: () => void;
   followUser: (targetId: number) => void;
   unfollowUser: (targetId: number) => void;
+  authFetch: (url: string, options?: RequestInit) => Promise<Response>;
   loading: boolean;
 }
 
@@ -55,7 +56,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     fetchFollowing(userData.id);
   };
 
-  const logout = () => {
+  const logout = async () => {
+    try {
+        await fetch('/api/auth/logout', {
+            method: 'POST',
+            headers: {
+                'Authorization': `Bearer ${localStorage.getItem('token')}`
+            }
+        });
+    } catch (e) {
+        console.error("Server logout failed", e);
+    }
     localStorage.removeItem('user');
     localStorage.removeItem('token');
     setUser(null);
@@ -74,11 +85,32 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     });
   };
 
+  // Helper to update token if server refreshed it
+  const updateTokenIfRefreshed = (res: Response) => {
+    const newToken = res.headers.get('X-New-Access-Token');
+    if (newToken) {
+        localStorage.setItem('token', newToken);
+    }
+    return res;
+  };
+
+  const authFetch = async (url: string, options: RequestInit = {}) => {
+    const token = localStorage.getItem('token');
+    const headers = new Headers(options.headers || {});
+    
+    if (token && !headers.has('Authorization')) {
+      headers.set('Authorization', `Bearer ${token}`);
+    }
+
+    const res = await fetch(url, { ...options, headers });
+    return updateTokenIfRefreshed(res);
+  };
+
   const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || "";
 
   return (
     <GoogleOAuthProvider clientId={clientId}>
-      <AuthContext.Provider value={{ user, followingIds, login, logout, followUser, unfollowUser, loading }}>
+      <AuthContext.Provider value={{ user, followingIds, login, logout, followUser, unfollowUser, authFetch, loading }}>
         {children}
       </AuthContext.Provider>
     </GoogleOAuthProvider>

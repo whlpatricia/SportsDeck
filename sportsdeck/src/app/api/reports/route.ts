@@ -127,6 +127,7 @@ export async function GET(req: NextRequest) {
             return {
                 post,
                 reportCount: postReports.length,
+                reportIds: postReports.map(r => r.id),
                 aiScore: postReports[0].aiScore ?? 0,
                 aiVerdict: postReports[0].aiVerdict ?? "",
             };
@@ -149,6 +150,51 @@ export async function GET(req: NextRequest) {
     } catch (err) {
         console.error("Reports GET error:", err);
         return NextResponse.json({ error: "Failed to fetch reports" }, { status: 500 });
+    }
+}
+
+export async function PATCH(req: Request) {
+    const { user, error } = await getAuthUser(req);
+    if (error) {
+        const body = await error.json();
+        return NextResponse.json({ error: body.error }, { status: error.status });
+    }
+    if (user.role !== "admin") {
+        return NextResponse.json({ error: "Admin access required" }, { status: 403 });
+    }
+
+    try {
+        const body = await req.json();
+        const { postId, action } = body;
+
+        if (!postId || !["approve", "dismiss"].includes(action)) {
+            return NextResponse.json({ error: "Invalid postId or action" }, { status: 400 });
+        }
+
+        if (action === "approve") {
+            // Mark all pending reports for this post as approved
+            await prisma.report.updateMany({
+                where: { postId: Number(postId), status: "pending" },
+                data: { status: "approved" },
+            });
+
+            // Hide the post
+            await prisma.post.update({
+                where: { id: Number(postId) },
+                data: { isHidden: true },
+            });
+        } else {
+            // Mark all pending reports for this post as dismissed
+            await prisma.report.updateMany({
+                where: { postId: Number(postId), status: "pending" },
+                data: { status: "dismissed" },
+            });
+        }
+
+        return NextResponse.json({ message: `Reports ${action}ed successfully` });
+    } catch (err) {
+        console.error("Reports bulk PATCH error:", err);
+        return NextResponse.json({ error: "Failed to update reports" }, { status: 500 });
     }
 }
 

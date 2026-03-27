@@ -9,11 +9,14 @@ import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import AccessTimeIcon from '@mui/icons-material/AccessTime';
 import EditIcon from '@mui/icons-material/Edit';
 import PollIcon from '@mui/icons-material/Poll';
+import FlagIcon from '@mui/icons-material/Flag';
+import DeleteIcon from '@mui/icons-material/Delete';
 import { useParams, useRouter } from 'next/navigation';
 import { useAuth } from '@/components/AuthProvider';
 import CommentNode from '@/components/CommentNode';
 import HistoryTimeline from '@/components/HistoryTimeline';
 import FollowButton from '@/components/FollowButton';
+import ReportModal from '@/components/ReportModal';
 
 const formatDate = (dateString: string) => {
   return new Date(dateString).toLocaleDateString(undefined, { 
@@ -50,6 +53,10 @@ export default function PostDetailPage() {
 
   const [historyOpen, setHistoryOpen] = useState(false);
   const [previewVersion, setPreviewVersion] = useState<any>(null);
+
+  const [reportModalOpen, setReportModalOpen] = useState(false);
+  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   const handleTranslate = async () => {
     if (isTranslated) {
@@ -188,6 +195,26 @@ export default function PostDetailPage() {
     setEditModalOpen(true);
   };
 
+  const handleDelete = async () => {
+    setDeleting(true);
+    try {
+      const res = await fetch(`/api/posts/${post.id}`, {
+        method: 'DELETE',
+        headers: {
+          'Authorization': `Bearer ${localStorage.getItem('token')}`
+        }
+      });
+      if (res.ok) {
+        router.back();
+      }
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setDeleting(false);
+      setDeleteConfirmOpen(false);
+    }
+  };
+
   return (
     <Container maxWidth="md" sx={{ py: { xs: 2.5, sm: 4 }, px: { xs: 2, sm: 3 } }}>
       <Button 
@@ -238,6 +265,21 @@ export default function PostDetailPage() {
             <Box sx={{ flexShrink: 0 }}>
               <Tooltip title="Edit Comment">
                 <IconButton onClick={openEditModal}><EditIcon /></IconButton>
+              </Tooltip>
+              <Tooltip title="Delete Comment">
+                <IconButton onClick={() => setDeleteConfirmOpen(true)} color="error">
+                  <DeleteIcon />
+                </IconButton>
+              </Tooltip>
+            </Box>
+          )}
+
+          {!isOwner && user && (
+            <Box sx={{ flexShrink: 0 }}>
+              <Tooltip title="Report Post">
+                <IconButton onClick={() => setReportModalOpen(true)} color="error">
+                  <FlagIcon />
+                </IconButton>
               </Tooltip>
             </Box>
           )}
@@ -360,6 +402,25 @@ export default function PostDetailPage() {
         </DialogActions>
       </Dialog>
 
+      <ReportModal 
+        postId={Number(postId)} 
+        open={reportModalOpen} 
+        onClose={() => setReportModalOpen(false)} 
+      />
+
+      <Dialog open={deleteConfirmOpen} onClose={() => setDeleteConfirmOpen(false)}>
+        <DialogTitle>Delete Post?</DialogTitle>
+        <DialogContent>
+          <Typography>Are you sure you want to delete this post? This action cannot be undone.</Typography>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setDeleteConfirmOpen(false)} disabled={deleting}>Cancel</Button>
+          <Button onClick={handleDelete} color="error" variant="contained" disabled={deleting}>
+            {deleting ? <CircularProgress size={24} color="inherit" /> : 'Delete'}
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Container>
   );
 }
+

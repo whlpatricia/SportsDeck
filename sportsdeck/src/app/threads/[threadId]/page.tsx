@@ -10,6 +10,8 @@ import AccessTimeIcon from '@mui/icons-material/AccessTime';
 import EditIcon from '@mui/icons-material/Edit';
 import PollIcon from '@mui/icons-material/Poll';
 import ReplyIcon from '@mui/icons-material/Reply';
+import FlagIcon from '@mui/icons-material/Flag';
+import DeleteIcon from '@mui/icons-material/Delete';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import ExpandLessIcon from '@mui/icons-material/ExpandLess';
 import Link from 'next/link';
@@ -19,6 +21,7 @@ import PollWidget from '@/components/PollWidget';
 import CommentNode from '@/components/CommentNode';
 import HistoryTimeline from '@/components/HistoryTimeline';
 import FollowButton from '@/components/FollowButton';
+import ReportModal from '@/components/ReportModal';
 
 const formatDate = (dateString: string) => {
   return new Date(dateString).toLocaleDateString(undefined, { 
@@ -62,6 +65,10 @@ export default function ThreadDetailPage() {
 
   const [historyOpen, setHistoryOpen] = useState(false);
   const [previewVersion, setPreviewVersion] = useState<any>(null);
+
+  const [reportModalOpen, setReportModalOpen] = useState(false);
+  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   const handleTranslate = async () => {
     if (isTranslated) {
@@ -226,6 +233,26 @@ export default function ThreadDetailPage() {
     setEditModalOpen(true);
   };
 
+  const handleDelete = async () => {
+    setDeleting(true);
+    try {
+      const res = await fetch(`/api/posts/${mainPost.id}`, {
+        method: 'DELETE',
+        headers: {
+          'Authorization': `Bearer ${localStorage.getItem('token')}`
+        }
+      });
+      if (res.ok) {
+        router.push('/threads');
+      }
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setDeleting(false);
+      setDeleteConfirmOpen(false);
+    }
+  };
+
   const addPollOption = () => {
     if (pollOptions.length < 15) {
       setPollOptions([...pollOptions, '']);
@@ -291,6 +318,21 @@ export default function ThreadDetailPage() {
               </Tooltip>
               <Tooltip title="Add Poll">
                 <IconButton onClick={() => setPollModalOpen(true)}><PollIcon /></IconButton>
+              </Tooltip>
+              <Tooltip title="Delete Post">
+                <IconButton onClick={() => setDeleteConfirmOpen(true)} color="error">
+                  <DeleteIcon />
+                </IconButton>
+              </Tooltip>
+            </Box>
+          )}
+
+          {!isOwner && user && (
+            <Box sx={{ flexShrink: 0 }}>
+              <Tooltip title="Report Post">
+                <IconButton onClick={() => setReportModalOpen(true)} color="error">
+                  <FlagIcon />
+                </IconButton>
               </Tooltip>
             </Box>
           )}
@@ -464,6 +506,25 @@ export default function ThreadDetailPage() {
           <Button onClick={() => setPollModalOpen(false)}>Cancel</Button>
           <Button variant="contained" onClick={handlePollSubmit} disabled={submittingPoll || !pollQuestion.trim() || !pollDeadline || pollOptions.filter(o => o.trim()).length < 2}>
             Create Poll
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      <ReportModal 
+        postId={mainPost.id} 
+        open={reportModalOpen} 
+        onClose={() => setReportModalOpen(false)} 
+      />
+
+      <Dialog open={deleteConfirmOpen} onClose={() => setDeleteConfirmOpen(false)}>
+        <DialogTitle>Delete Post?</DialogTitle>
+        <DialogContent>
+          <Typography>Are you sure you want to delete this post? This action cannot be undone.</Typography>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setDeleteConfirmOpen(false)} disabled={deleting}>Cancel</Button>
+          <Button onClick={handleDelete} color="error" variant="contained" disabled={deleting}>
+            {deleting ? <CircularProgress size={24} color="inherit" /> : 'Delete'}
           </Button>
         </DialogActions>
       </Dialog>

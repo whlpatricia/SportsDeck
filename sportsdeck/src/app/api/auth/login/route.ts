@@ -3,7 +3,7 @@ import { prisma } from "../../../../../prisma/db";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import { verifyGoogleToken } from "@/lib/googleAuth";
-import { JWT_SECRET } from "@/lib/authHelper";
+import { JWT_SECRET, generateAccessToken, generateRefreshToken } from "@/lib/authHelper";
 
 export async function POST(req: Request) {
   try {
@@ -44,8 +44,25 @@ export async function POST(req: Request) {
 
     if (googleId) {
       if (user.googleId === googleId) {
-        const token = jwt.sign({ userId: user.id, role: user.role }, JWT_SECRET, { expiresIn: '7d' });
-        return NextResponse.json({ message: "Login successful", token, user: safeUser }, { status: 200 });
+        const payload = { userId: user.id, role: user.role };
+        const token = generateAccessToken(payload);
+        const refreshToken = generateRefreshToken(payload);
+
+        await prisma.user.update({
+            where: { id: user.id },
+            data: { refreshToken }
+        });
+
+        const response = NextResponse.json({ message: "Login successful", token, user: safeUser }, { status: 200 });
+        response.cookies.set('refreshToken', refreshToken, {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === 'production',
+            sameSite: 'strict',
+            path: '/',
+            maxAge: 7 * 24 * 60 * 60 // 7 days
+        });
+
+        return response;
       }
       return NextResponse.json({ error: "Invalid Google credentials" }, { status: 401 });
     }
@@ -53,8 +70,25 @@ export async function POST(req: Request) {
     if (password && user.password) {
       const isPasswordValid = await bcrypt.compare(password, user.password);
       if (isPasswordValid) {
-        const token = jwt.sign({ userId: user.id, role: user.role }, JWT_SECRET, { expiresIn: '7d' });
-        return NextResponse.json({ message: "Login successful", token, user: safeUser }, { status: 200 });
+        const payload = { userId: user.id, role: user.role };
+        const token = generateAccessToken(payload);
+        const refreshToken = generateRefreshToken(payload);
+
+        await prisma.user.update({
+            where: { id: user.id },
+            data: { refreshToken }
+        });
+
+        const response = NextResponse.json({ message: "Login successful", token, user: safeUser }, { status: 200 });
+        response.cookies.set('refreshToken', refreshToken, {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === 'production',
+            sameSite: 'strict',
+            path: '/',
+            maxAge: 7 * 24 * 60 * 60 // 7 days
+        });
+
+        return response;
       }
     }
 
