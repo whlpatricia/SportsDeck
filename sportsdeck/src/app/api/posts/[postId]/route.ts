@@ -412,11 +412,6 @@ export async function DELETE(
   if (isNaN(postId)) {
     return NextResponse.json({ error: "Invalid post ID" }, { status: 400 });
   }
-
-  const body = await _request.json().catch(() => null);
-  if (!body || typeof body !== "object") {
-    return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
-  }
   
   const post = await prisma.post.findUnique({
       where: { id: postId },

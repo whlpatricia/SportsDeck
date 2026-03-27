@@ -67,6 +67,8 @@ export default function ThreadDetailPage() {
   const [previewVersion, setPreviewVersion] = useState<any>(null);
 
   const [reportModalOpen, setReportModalOpen] = useState(false);
+  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   const handleTranslate = async () => {
     if (isTranslated) {
@@ -230,6 +232,26 @@ export default function ThreadDetailPage() {
     setEditModalOpen(true);
   };
 
+  const handleDelete = async () => {
+    setDeleting(true);
+    try {
+      const res = await fetch(`/api/posts/${mainPost.id}`, {
+        method: 'DELETE',
+        headers: {
+          'Authorization': `Bearer ${localStorage.getItem('token')}`
+        }
+      });
+      if (res.ok) {
+        router.push('/threads');
+      }
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setDeleting(false);
+      setDeleteConfirmOpen(false);
+    }
+  };
+
   const addPollOption = () => {
     if (pollOptions.length < 15) {
       setPollOptions([...pollOptions, '']);
@@ -295,6 +317,11 @@ export default function ThreadDetailPage() {
               </Tooltip>
               <Tooltip title="Add Poll">
                 <IconButton onClick={() => setPollModalOpen(true)}><PollIcon /></IconButton>
+              </Tooltip>
+              <Tooltip title="Delete Post">
+                <IconButton onClick={() => setDeleteConfirmOpen(true)} color="error">
+                  <DeleteIcon />
+                </IconButton>
               </Tooltip>
             </Box>
           )}
@@ -487,6 +514,19 @@ export default function ThreadDetailPage() {
         open={reportModalOpen} 
         onClose={() => setReportModalOpen(false)} 
       />
+
+      <Dialog open={deleteConfirmOpen} onClose={() => setDeleteConfirmOpen(false)}>
+        <DialogTitle>Delete Post?</DialogTitle>
+        <DialogContent>
+          <Typography>Are you sure you want to delete this post? This action cannot be undone.</Typography>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setDeleteConfirmOpen(false)} disabled={deleting}>Cancel</Button>
+          <Button onClick={handleDelete} color="error" variant="contained" disabled={deleting}>
+            {deleting ? <CircularProgress size={24} color="inherit" /> : 'Delete'}
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Container>
   );
 }
