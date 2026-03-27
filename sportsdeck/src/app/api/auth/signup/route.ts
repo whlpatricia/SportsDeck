@@ -3,7 +3,7 @@ import { prisma } from "../../../../../prisma/db";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import { verifyGoogleToken } from "@/lib/googleAuth";
-import { JWT_SECRET } from "@/lib/authHelper";
+import { JWT_SECRET, generateAccessToken, generateRefreshToken } from "@/lib/authHelper";
 
 export async function POST(req: Request) {
   try {
@@ -50,8 +50,25 @@ export async function POST(req: Request) {
             },
             omit: { password: true }
          });
-         const token = jwt.sign({ userId: updatedUser.id, role: updatedUser.role }, JWT_SECRET, { expiresIn: '7d' });
-         return NextResponse.json({ message: "Account linked to Google", token, user: updatedUser }, { status: 200 });
+         const payload = { userId: updatedUser.id, role: updatedUser.role };
+         const token = generateAccessToken(payload);
+         const refreshToken = generateRefreshToken(payload);
+
+         await prisma.user.update({
+             where: { id: updatedUser.id },
+             data: { refreshToken }
+         });
+
+         const response = NextResponse.json({ message: "Account linked to Google", token, user: updatedUser }, { status: 200 });
+         response.cookies.set('refreshToken', refreshToken, {
+             httpOnly: true,
+             secure: process.env.NODE_ENV === 'production',
+             sameSite: 'strict',
+             path: '/',
+             maxAge: 7 * 24 * 60 * 60 // 7 days
+         });
+
+         return response;
       }
       return NextResponse.json({ error: "User already exists" }, { status: 409 });
     }
@@ -72,9 +89,25 @@ export async function POST(req: Request) {
       omit: { password: true }
     });
 
-    const token = jwt.sign({ userId: newUser.id, role: newUser.role }, JWT_SECRET, { expiresIn: '7d' });
+    const payload = { userId: newUser.id, role: newUser.role };
+    const token = generateAccessToken(payload);
+    const refreshToken = generateRefreshToken(payload);
 
-    return NextResponse.json({ message: "User created successfully", token, user: newUser }, { status: 201 });
+    await prisma.user.update({
+        where: { id: newUser.id },
+        data: { refreshToken }
+    });
+
+    const response = NextResponse.json({ message: "User created successfully", token, user: newUser }, { status: 201 });
+    response.cookies.set('refreshToken', refreshToken, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'strict',
+        path: '/',
+        maxAge: 7 * 24 * 60 * 60 // 7 days
+    });
+
+    return response;
   } catch (error) {
     console.error("Signup error:", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
