@@ -7,7 +7,7 @@ export interface Team {
 
 export interface PostHistory {
   id: number;
-  title: string;
+  title: string | null;
   content: string;
   translation: string | null;
   createdAt: Date;
@@ -64,6 +64,48 @@ export interface User {
 export interface UserProfileResponse extends Omit<User, 'password' | 'googleId' | 'email'> {
   followers: Partial<User>[];
   following: Partial<User>[];
+}
+
+export interface UserProfilePost extends Post {
+  history: PostHistory[];
+  author?: {
+    username: string | null;
+    avatar: string | null;
+  };
+  polls?: Array<{
+    id: number;
+    [key: string]: unknown;
+  }>;
+  _count?: {
+    comments: number;
+  };
+  mainPostFor?: unknown | null;
+  thread?: unknown;
+  parentId?: number | null;
+  parentPost?: UserProfilePost | null;
+}
+
+export interface UserProfileContentItem {
+  kind: 'post' | 'reply';
+  post: UserProfilePost;
+  parentPost?: UserProfilePost | null;
+}
+
+export interface UserProfileCounts {
+  following: number;
+  followedBy: number;
+}
+
+export interface UserProfilePageData extends Omit<User, 'email' | 'password' | 'googleId' | 'followers' | 'following' | 'posts'> {
+  favoriteTeamId?: number | null;
+  favoriteTeam?: Team | null;
+  discussionThreads?: DiscussionThread[];
+  _count: UserProfileCounts;
+}
+
+export interface ProfileActivityPoint {
+  date: string;
+  postcount: number;
 }
 
 export interface PostCreationData {

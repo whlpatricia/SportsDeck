@@ -213,7 +213,7 @@ export default function ThreadsPage() {
       <Paper 
         elevation={isDigest ? 3 : 1}
         sx={{ 
-          p: 3, 
+          p: { xs: 2, sm: 3 }, 
           mb: 2, 
           borderRadius: 2,
           border: isDigest ? 2 : 1,
@@ -226,7 +226,7 @@ export default function ThreadsPage() {
           }
         }}
       >
-        <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 2 }}>
+        <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: { xs: 1.5, sm: 2 } }}>
           <Tooltip title={thread.author?.username || 'Unknown'}>
              <Avatar 
                src={thread.author?.avatar} 
@@ -246,11 +246,12 @@ export default function ThreadsPage() {
              </Avatar>
           </Tooltip>
           
-          <Box sx={{ flexGrow: 1 }}>
+           <Box sx={{ flexGrow: 1, minWidth: 0 }}>
             <Box component={Link} href={isDigest ? "/digests" : `/threads/${thread.id}`} sx={{ textDecoration: 'none', color: 'inherit' }}>
               <Typography variant="h6" fontWeight="bold" gutterBottom sx={{ 
-                color: isDigest ? 'primary.dark' : 'text.primary',
-                '&:hover': { textDecoration: 'underline' }
+                 color: isDigest ? 'primary.dark' : 'text.primary',
+                 '&:hover': { textDecoration: 'underline' },
+                 fontSize: { xs: '1rem', sm: '1.25rem' },
               }}>
                 {isDigest && "📌 "}{history.title || 'Untitled Thread'}
               </Typography>
@@ -328,7 +329,7 @@ export default function ThreadsPage() {
   );
 
   return (
-    <Container maxWidth="md" sx={{ py: 4, position: 'relative' }}>
+      <Container maxWidth="md" sx={{ py: { xs: 2.5, sm: 4 }, px: { xs: 2, sm: 3 }, position: 'relative' }}>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
         <Typography variant="h4" fontWeight="bold">
           Discussions
@@ -400,7 +401,7 @@ export default function ThreadsPage() {
                 onKeyDown={handleKeyPress}
               />
             </Grid>
-            <Grid item xs={12} sm={6} md={9} sx={{ display: 'flex', justifyContent: 'flex-end', gap: 2 }}>
+            <Grid item xs={12} sm={6} md={9} sx={{ display: 'flex', justifyContent: { xs: 'stretch', md: 'flex-end' }, gap: 2, flexWrap: 'wrap' }}>
               <Button variant="outlined" color="inherit" onClick={clearFilters} sx={{ height: 40 }}>
                 Clear
               </Button>
@@ -453,7 +454,7 @@ export default function ThreadsPage() {
             color="primary" 
             aria-label="add" 
             onClick={() => setOpenModal(true)}
-            sx={{ position: 'fixed', bottom: 32, right: 32 }}
+            sx={{ position: 'fixed', bottom: { xs: 16, sm: 32 }, right: { xs: 16, sm: 32 } }}
           >
             <AddIcon />
           </Fab>

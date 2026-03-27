@@ -1,7 +1,18 @@
 'use client';
 
 import React from 'react';
-import { AppBar, Toolbar, Typography, Button, IconButton, Box, useTheme, Switch, Tooltip } from '@mui/material';
+import {
+  AppBar,
+  Toolbar,
+  Typography,
+  Button,
+  IconButton,
+  Box,
+  Switch,
+  Tooltip,
+  Drawer,
+  Stack,
+} from '@mui/material';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import SportsSoccerIcon from '@mui/icons-material/SportsSoccer';
@@ -9,38 +20,78 @@ import LightModeIcon from '@mui/icons-material/LightMode';
 import DarkModeIcon from '@mui/icons-material/DarkMode';
 import LogoutIcon from '@mui/icons-material/Logout';
 import AccountCircleIcon from '@mui/icons-material/AccountCircle';
+import MenuIcon from '@mui/icons-material/Menu';
 import { useColorMode } from '@/components/ThemeRegistry/ThemeRegistry';
 import { useAuth } from '@/components/AuthProvider';
 
 export default function Navbar() {
-  const theme = useTheme();
   const router = useRouter();
   const { toggleColorMode, mode } = useColorMode();
   const { user, logout, loading } = useAuth();
+  const [mobileOpen, setMobileOpen] = React.useState(false);
 
   const handleLogout = () => {
+    setMobileOpen(false);
     logout();
     router.push('/');
     router.refresh();
   };
 
+  const closeMobileMenu = () => setMobileOpen(false);
+
+  const navLinks = (
+    <>
+      <Button component={Link} href="/threads" color="inherit" onClick={closeMobileMenu}>
+        Threads
+      </Button>
+      <Button component={Link} href="/digests" color="inherit" onClick={closeMobileMenu}>
+        Digests
+      </Button>
+    </>
+  );
+
+  const authLinks = !loading ? (
+    user ? (
+      <>
+        <Tooltip title="Profile">
+          <IconButton component={Link} href={`/user/${user.id}/profile`} color="inherit" onClick={closeMobileMenu}>
+            <AccountCircleIcon />
+          </IconButton>
+        </Tooltip>
+        <Button
+          variant="outlined"
+          color="inherit"
+          onClick={handleLogout}
+          startIcon={<LogoutIcon />}
+          size="small"
+        >
+          Logout
+        </Button>
+      </>
+    ) : (
+      <>
+        <Button component={Link} href="/login" color="inherit" onClick={closeMobileMenu}>
+          Login
+        </Button>
+        <Button component={Link} href="/signup" variant="contained" color="primary" onClick={closeMobileMenu}>
+          Sign Up
+        </Button>
+      </>
+    )
+  ) : null;
+
   return (
     <AppBar position="sticky" elevation={0} sx={{ borderBottom: 1, borderColor: 'divider', bgcolor: 'background.paper', color: 'text.primary' }}>
-      <Toolbar sx={{ justifyContent: 'space-between' }}>
-        <Box component={Link} href="/" sx={{ display: 'flex', alignItems: 'center', textDecoration: 'none', color: 'inherit' }}>
+      <Toolbar sx={{ justifyContent: 'space-between', gap: 1, minHeight: { xs: 64, sm: 72 } }}>
+        <Box component={Link} href="/" sx={{ display: 'flex', alignItems: 'center', textDecoration: 'none', color: 'inherit', minWidth: 0 }}>
           <SportsSoccerIcon sx={{ mr: 1, color: 'primary.main' }} />
-          <Typography variant="h6" fontWeight="bold">
+          <Typography variant="h6" fontWeight="bold" sx={{ fontSize: { xs: '1rem', sm: '1.25rem' } }}>
             SportsDeck
           </Typography>
         </Box>
 
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-          <Button component={Link} href="/threads" color="inherit">
-            Threads
-          </Button>
-          <Button component={Link} href="/digests" color="inherit">
-            Digests
-          </Button>
+        <Box sx={{ display: { xs: 'none', md: 'flex' }, alignItems: 'center', gap: 2 }}>
+          {navLinks}
           <Box sx={{ display: 'flex', alignItems: 'center' }}>
             {mode === 'light' ? <LightModeIcon fontSize="small" /> : <DarkModeIcon fontSize="small" />}
             <Switch
@@ -50,38 +101,37 @@ export default function Navbar() {
               color="primary"
             />
           </Box>
+          {authLinks}
+        </Box>
 
-          {!loading && (
-            user ? (
-              <>
-                <Tooltip title="Profile">
-                  <IconButton component={Link} href={`/user/${user.id}/profile`} color="inherit">
-                    <AccountCircleIcon />
-                  </IconButton>
-                </Tooltip>
-                <Button
-                  variant="outlined"
-                  color="inherit"
-                  onClick={handleLogout}
-                  startIcon={<LogoutIcon />}
-                  size="small"
-                >
-                  Logout
-                </Button>
-              </>
-            ) : (
-              <>
-                <Button component={Link} href="/login" color="inherit">
-                  Login
-                </Button>
-                <Button component={Link} href="/signup" variant="contained" color="primary">
-                  Sign Up
-                </Button>
-              </>
-            )
-          )}
+        <Box sx={{ display: { xs: 'flex', md: 'none' }, alignItems: 'center', gap: 0.5 }}>
+          <IconButton color="inherit" onClick={toggleColorMode} aria-label="Toggle color mode">
+            {mode === 'light' ? <LightModeIcon fontSize="small" /> : <DarkModeIcon fontSize="small" />}
+          </IconButton>
+          <IconButton color="inherit" onClick={() => setMobileOpen(true)} aria-label="Open navigation">
+            <MenuIcon />
+          </IconButton>
         </Box>
       </Toolbar>
+
+      <Drawer anchor="right" open={mobileOpen} onClose={closeMobileMenu}>
+        <Stack spacing={1.5} sx={{ width: 280, p: 2.5 }}>
+          <Box component={Link} href="/" onClick={closeMobileMenu} sx={{ display: 'flex', alignItems: 'center', textDecoration: 'none', color: 'inherit', mb: 1 }}>
+            <SportsSoccerIcon sx={{ mr: 1, color: 'primary.main' }} />
+            <Typography variant="h6" fontWeight={700}>
+              SportsDeck
+            </Typography>
+          </Box>
+          {navLinks}
+          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', px: 1, pt: 1 }}>
+            <Typography variant="body2" color="text.secondary">
+              Theme
+            </Typography>
+            <Switch size="small" checked={mode === 'dark'} onChange={toggleColorMode} color="primary" />
+          </Box>
+          {authLinks}
+        </Stack>
+      </Drawer>
     </AppBar>
   );
 }

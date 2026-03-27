@@ -88,9 +88,9 @@ export default function SignupPage() {
   };
 
   return (
-    <Container maxWidth="xs">
-      <Box sx={{ mt: 8, mb: 4, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-        <Paper elevation={3} sx={{ p: 4, width: '100%', textAlign: 'center' }}>
+    <Container maxWidth="xs" sx={{ px: { xs: 2, sm: 3 } }}>
+      <Box sx={{ mt: { xs: 4, sm: 8 }, mb: 4, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+        <Paper elevation={3} sx={{ p: { xs: 2.5, sm: 4 }, width: '100%', textAlign: 'center' }}>
           <Box sx={{ mb: 2, color: 'primary.main' }}>
             <SportsSoccerIcon sx={{ fontSize: 48 }} />
           </Box>
@@ -127,6 +127,8 @@ export default function SignupPage() {
               autoFocus
               value={formData.username}
               onChange={handleChange}
+              fullWidth
+              sx={{ mb: 2 }}
             />
             <TextField
               required
@@ -136,6 +138,8 @@ export default function SignupPage() {
               autoComplete="email"
               value={formData.email}
               onChange={handleChange}
+              fullWidth
+              sx={{ mb: 2 }}
             />
             <TextField
               required
@@ -159,6 +163,8 @@ export default function SignupPage() {
                   </InputAdornment>
                 ),
               }}
+              fullWidth
+              sx={{ mb: 2 }}
             />
             <TextField
               required
@@ -169,6 +175,7 @@ export default function SignupPage() {
               autoComplete="new-password"
               value={formData.confirmPassword}
               onChange={handleChange}
+              fullWidth
             />
             <Button
               type="submit"

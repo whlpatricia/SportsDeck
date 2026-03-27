@@ -24,8 +24,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       const res = await fetch(`/api/user/${userId}/following`);
       const data = await res.json();
-      if (res.ok && data.following && data.following.items) {
-        setFollowingIds(new Set(data.following.items.map((u: any) => u.id)));
+      if (res.ok && data.following && data.following.data) {
+        setFollowingIds(new Set(data.following.data.map((u: any) => u.id)));
       }
     } catch (e) {
       console.error("Error fetching following list", e);

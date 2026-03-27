@@ -79,9 +79,9 @@ export default function LoginPage() {
   };
 
   return (
-    <Container maxWidth="xs">
-      <Box sx={{ mt: 8, mb: 4, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-        <Paper elevation={3} sx={{ p: 4, width: '100%', textAlign: 'center' }}>
+    <Container maxWidth="xs" sx={{ px: { xs: 2, sm: 3 } }}>
+      <Box sx={{ mt: { xs: 4, sm: 8 }, mb: 4, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+        <Paper elevation={3} sx={{ p: { xs: 2.5, sm: 4 }, width: '100%', textAlign: 'center' }}>
           <Box sx={{ mb: 2, color: 'primary.main' }}>
             <SportsSoccerIcon sx={{ fontSize: 48 }} />
           </Box>
@@ -118,6 +118,8 @@ export default function LoginPage() {
               autoFocus
               value={formData.email}
               onChange={handleChange}
+              fullWidth
+              sx={{ mb: 2 }}
             />
             <TextField
               required
@@ -141,6 +143,8 @@ export default function LoginPage() {
                   </InputAdornment>
                 ),
               }}
+              fullWidth
+              sx={{ mb: 1 }}
             />
             <Button
               type="submit"

@@ -11,11 +11,11 @@ import {
   Box, Paper, Avatar, Typography, Button, Collapse, TextField, CircularProgress,
   IconButton, Tooltip, Dialog, DialogTitle, DialogContent, DialogActions, Alert
 } from '@mui/material';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/components/AuthProvider';
 import PollWidget from '@/components/PollWidget';
 import HistoryTimeline from '@/components/HistoryTimeline';
+import type { UserProfilePost } from '@/types';
 import FollowButton from '@/components/FollowButton';
 
 const formatDate = (dateString: string) => {
@@ -25,13 +25,18 @@ const formatDate = (dateString: string) => {
   });
 };
 
+const getAvatarSrc = (value: string | null | undefined) => {
+  const trimmed = value?.trim();
+  return trimmed ? trimmed : undefined;
+};
+
 export default function CommentNode({ 
   comment, 
   onReplySuccess, 
   isDigest = false,
   depth = 0 
 }: { 
-  comment: any, 
+  comment: UserProfilePost, 
   onReplySuccess: () => void, 
   isDigest?: boolean,
   depth?: number 
@@ -40,7 +45,7 @@ export default function CommentNode({
   const router = useRouter();
   const [expanded, setExpanded] = useState(false);
   const [loadingReplies, setLoadingReplies] = useState(false);
-  const [replies, setReplies] = useState<any[]>([]);
+  const [replies, setReplies] = useState<UserProfilePost[]>([]);
   
   const [isReplying, setIsReplying] = useState(false);
   const [replyContent, setReplyContent] = useState('');
@@ -62,7 +67,7 @@ export default function CommentNode({
   const [isTranslating, setIsTranslating] = useState(false);
 
   const [historyOpen, setHistoryOpen] = useState(false);
-  const [previewVersion, setPreviewVersion] = useState<any>(null);
+  const [previewVersion, setPreviewVersion] = useState<{ content: string } | null>(null);
   
   const MAX_DEPTH = 5; // 0 to 5 = 6 levels of nesting
   const isOwner = user && user.id === comment.authorId;
@@ -242,10 +247,10 @@ export default function CommentNode({
         variant="outlined"
         onClick={navigateToPost}
       >
-        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1 }}>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+        <Box sx={{ display: 'flex', alignItems: { xs: 'flex-start', sm: 'center' }, justifyContent: 'space-between', gap: 1, mb: 1 }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap', flex: 1, minWidth: 0 }}>
             <Avatar 
-              src={comment.author?.avatar} 
+              src={getAvatarSrc(comment.author?.avatar)} 
               sx={{ width: 24, height: 24, fontSize: '0.8rem', cursor: 'pointer' }}
               onClick={(e) => {
                 e.stopPropagation();
@@ -273,7 +278,7 @@ export default function CommentNode({
           </Box>
           
           {isOwner && (
-            <Box onClick={(e) => e.stopPropagation()}>
+            <Box onClick={(e) => e.stopPropagation()} sx={{ flexShrink: 0 }}>
               <Tooltip title="Edit Comment">
                 <IconButton size="small" onClick={openEditModal}><EditIcon fontSize="small" /></IconButton>
               </Tooltip>
@@ -288,11 +293,11 @@ export default function CommentNode({
           <Box sx={{ mb: 1, '& p': { mb: 2, lineHeight: 1.6 }, '& h3': { mt: 3, mb: 1 } }}>
             <ReactMarkdown
               components={{
-                h3: ({node, ...props}) => <Typography variant="h6" fontWeight="bold" {...props} />,
-                p: ({node, ...props}) => <Typography variant="body2" {...props} />,
-                hr: ({node, ...props}) => <Box component="hr" sx={{ my: 2, borderColor: 'divider' }} {...props} />,
-                li: ({node, ...props}) => <Box component="li" sx={{ mb: 0.5 }}><Typography variant="body2" component="span" {...props} /></Box>,
-                ul: ({node, ...props}) => <Box component="ul" sx={{ mb: 1 }} {...props} />,
+                h3: ({...props}) => <Typography variant="h6" fontWeight="bold" {...props} />,
+                p: ({...props}) => <Typography variant="body2" {...props} />,
+                hr: ({...props}) => <Box component="hr" sx={{ my: 2, borderColor: 'divider' }} {...props} />,
+                li: ({...props}) => <Box component="li" sx={{ mb: 0.5 }}><Typography variant="body2" component="span" {...props} /></Box>,
+                ul: ({...props}) => <Box component="ul" sx={{ mb: 1 }} {...props} />,
               }}
             >
               {previewVersion 
@@ -323,13 +328,13 @@ export default function CommentNode({
 
         {polls.length > 0 && (
           <Box onClick={(e) => e.stopPropagation()} sx={{ mb: 2 }}>
-            {polls.map((poll: any) => (
+            {polls.map((poll) => (
               <PollWidget key={poll.id} poll={poll} onVoteSuccess={onReplySuccess} />
             ))}
           </Box>
         )}
         
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
           {user && !isDigest && (
             <Button 
               size="small" 
@@ -390,7 +395,7 @@ export default function CommentNode({
 
       {/* Reply input */}
       <Collapse in={isReplying}>
-        <Box sx={{ ml: { xs: 2, sm: 4 }, mt: 1, display: 'flex', gap: 1 }}>
+        <Box sx={{ ml: { xs: 2, sm: 4 }, mt: 1, display: 'flex', gap: 1, flexDirection: { xs: 'column', sm: 'row' } }}>
           <TextField 
             fullWidth size="small" multiline rows={2} 
             placeholder="Write a reply..."

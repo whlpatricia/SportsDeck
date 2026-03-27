@@ -7,7 +7,11 @@ import { getAuthUser } from "@/lib/authHelper";
 export async function GET(request: NextRequest) {
   const params = request.nextUrl.searchParams;
   const nameParam = params.get("name");
-  const leagueParam = Number(params.get("leagueId")) || 2021;
+  const leagueIdParam = params.get("leagueId");
+  const leagueParam =
+    leagueIdParam && leagueIdParam !== "all"
+      ? Number(leagueIdParam)
+      : null;
   const pageParam = params.get("page");
   const pageSizeParam = params.get("pageSize");
 
@@ -16,7 +20,7 @@ export async function GET(request: NextRequest) {
     orderBy: { name: "asc" },
     where: {
       ...(nameParam && {name: nameParam}),
-      ...(leagueParam && {leagueId: leagueParam}),
+      ...(leagueParam !== null && !Number.isNaN(leagueParam) && {leagueId: leagueParam}),
     },
     // invalid page/pageSize will result in default args
     ...(pageParam && Number(pageParam) > 0 && { page: Number(pageParam) }),

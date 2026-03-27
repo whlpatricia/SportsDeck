@@ -189,7 +189,7 @@ export default function PostDetailPage() {
   };
 
   return (
-    <Container maxWidth="md" sx={{ py: 4 }}>
+    <Container maxWidth="md" sx={{ py: { xs: 2.5, sm: 4 }, px: { xs: 2, sm: 3 } }}>
       <Button 
         startIcon={<ArrowBackIcon />} 
         onClick={() => router.back()} 
@@ -199,9 +199,9 @@ export default function PostDetailPage() {
         Go Back
       </Button>
       
-      <Paper elevation={2} sx={{ p: 4, mb: 4, borderRadius: 2, borderLeft: '4px solid', borderColor: 'primary.main' }}>
-        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 3 }}>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+      <Paper elevation={2} sx={{ p: { xs: 2, sm: 4 }, mb: 4, borderRadius: 2, borderLeft: '4px solid', borderColor: 'primary.main' }}>
+        <Box sx={{ display: 'flex', alignItems: { xs: 'flex-start', sm: 'center' }, justifyContent: 'space-between', gap: 1.5, mb: 3 }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 1.5, sm: 2 }, minWidth: 0, flex: 1 }}>
             <Avatar 
               src={post.author?.avatar} 
               alt={post.author?.username} 
@@ -210,8 +210,8 @@ export default function PostDetailPage() {
             >
               {post.author?.username?.charAt(0).toUpperCase()}
             </Avatar>
-            <Box>
-              <Box sx={{ display: 'flex', alignItems: 'center' }}>
+            <Box sx={{ minWidth: 0 }}>
+              <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 1 }}>
                 <Typography 
                   variant="subtitle1" 
                   fontWeight="bold"
@@ -235,7 +235,7 @@ export default function PostDetailPage() {
           </Box>
           
           {isOwner && (
-            <Box>
+            <Box sx={{ flexShrink: 0 }}>
               <Tooltip title="Edit Comment">
                 <IconButton onClick={openEditModal}><EditIcon /></IconButton>
               </Tooltip>
@@ -260,7 +260,7 @@ export default function PostDetailPage() {
           />
         )}
 
-        <Box sx={{ display: 'flex', gap: 1, mb: 2 }}>
+        <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mb: 2 }}>
           <Button 
             variant="outlined" 
             size="small" 
@@ -307,11 +307,12 @@ export default function PostDetailPage() {
             sx={{ mb: 2 }}
           />
           <Collapse in={replyContent.trim().length > 0 || submittingReply}>
-            <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
+            <Box sx={{ display: 'flex', justifyContent: { xs: 'stretch', sm: 'flex-end' } }}>
               <Button 
                 variant="contained" 
                 onClick={submitReply} 
                 disabled={submittingReply || !replyContent.trim()}
+                sx={{ width: { xs: '100%', sm: 'auto' } }}
               >
                 {submittingReply ? 'Posting...' : 'Post Reply'}
               </Button>
