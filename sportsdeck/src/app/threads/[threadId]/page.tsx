@@ -238,7 +238,7 @@ export default function ThreadDetailPage() {
   };
 
   return (
-    <Container maxWidth="md" sx={{ py: 4 }}>
+    <Container maxWidth="md" sx={{ py: { xs: 2.5, sm: 4 }, px: { xs: 2, sm: 3 } }}>
       <Button 
         startIcon={<ArrowBackIcon />} 
         onClick={() => router.push('/threads')} 
@@ -248,9 +248,9 @@ export default function ThreadDetailPage() {
         Back to Discussions
       </Button>
       
-      <Paper elevation={2} sx={{ p: 4, mb: 4, borderRadius: 2 }}>
-        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 3 }}>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+      <Paper elevation={2} sx={{ p: { xs: 2, sm: 4 }, mb: 4, borderRadius: 2 }}>
+        <Box sx={{ display: 'flex', alignItems: { xs: 'flex-start', sm: 'center' }, justifyContent: 'space-between', gap: 1.5, mb: 3 }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 1.5, sm: 2 }, minWidth: 0, flex: 1 }}>
             <Avatar 
               src={author?.avatar} 
               alt={author?.username} 
@@ -259,8 +259,8 @@ export default function ThreadDetailPage() {
             >
               {author?.username?.charAt(0).toUpperCase()}
             </Avatar>
-            <Box>
-              <Box sx={{ display: 'flex', alignItems: 'center' }}>
+            <Box sx={{ minWidth: 0 }}>
+              <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 1 }}>
                 <Typography 
                   variant="subtitle1" 
                   fontWeight="bold"
@@ -284,7 +284,7 @@ export default function ThreadDetailPage() {
           </Box>
           
           {isOwner && (
-            <Box>
+            <Box sx={{ flexShrink: 0 }}>
               <Tooltip title="Edit Post">
                 <IconButton onClick={openEditModal}><EditIcon /></IconButton>
               </Tooltip>
@@ -295,7 +295,7 @@ export default function ThreadDetailPage() {
           )}
         </Box>
 
-        <Typography variant="h4" fontWeight="bold" gutterBottom>
+        <Typography variant="h4" fontWeight="bold" gutterBottom sx={{ fontSize: { xs: '1.6rem', sm: '2.125rem' } }}>
           {previewVersion 
             ? (previewVersion.title || history?.title) 
             : (isTranslated && translatedContent?.title ? translatedContent.title : history?.title)}
@@ -324,7 +324,7 @@ export default function ThreadDetailPage() {
           ))}
         </Box>
 
-        <Box sx={{ display: 'flex', gap: 1, mb: 2 }}>
+        <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mb: 2 }}>
           <Button 
             variant="outlined" 
             size="small" 
@@ -374,11 +374,12 @@ export default function ThreadDetailPage() {
             sx={{ mb: 2 }}
           />
           <Collapse in={mainReply.trim().length > 0 || submittingMainReply}>
-            <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
+            <Box sx={{ display: 'flex', justifyContent: { xs: 'stretch', sm: 'flex-end' } }}>
               <Button 
                 variant="contained" 
                 onClick={submitMainReply} 
                 disabled={submittingMainReply || !mainReply.trim()}
+                sx={{ width: { xs: '100%', sm: 'auto' } }}
               >
                 {submittingMainReply ? 'Posting...' : 'Post Comment'}
               </Button>

@@ -247,8 +247,8 @@ export default function CommentNode({
         variant="outlined"
         onClick={navigateToPost}
       >
-        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1 }}>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+        <Box sx={{ display: 'flex', alignItems: { xs: 'flex-start', sm: 'center' }, justifyContent: 'space-between', gap: 1, mb: 1 }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap', flex: 1, minWidth: 0 }}>
             <Avatar 
               src={getAvatarSrc(comment.author?.avatar)} 
               sx={{ width: 24, height: 24, fontSize: '0.8rem', cursor: 'pointer' }}
@@ -278,7 +278,7 @@ export default function CommentNode({
           </Box>
           
           {isOwner && (
-            <Box onClick={(e) => e.stopPropagation()}>
+            <Box onClick={(e) => e.stopPropagation()} sx={{ flexShrink: 0 }}>
               <Tooltip title="Edit Comment">
                 <IconButton size="small" onClick={openEditModal}><EditIcon fontSize="small" /></IconButton>
               </Tooltip>
@@ -334,7 +334,7 @@ export default function CommentNode({
           </Box>
         )}
         
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
           {user && !isDigest && (
             <Button 
               size="small" 
@@ -395,7 +395,7 @@ export default function CommentNode({
 
       {/* Reply input */}
       <Collapse in={isReplying}>
-        <Box sx={{ ml: { xs: 2, sm: 4 }, mt: 1, display: 'flex', gap: 1 }}>
+        <Box sx={{ ml: { xs: 2, sm: 4 }, mt: 1, display: 'flex', gap: 1, flexDirection: { xs: 'column', sm: 'row' } }}>
           <TextField 
             fullWidth size="small" multiline rows={2} 
             placeholder="Write a reply..."

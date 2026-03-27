@@ -527,7 +527,7 @@ function ProfileSkeleton() {
               ))}
             </Stack>
           </Grid>
-          <Grid size={{ xs: 12, md: 4 }}>
+          <Grid size={{ xs: 12, md: 4 }} sx={{ order: { xs: 1, md: 1 } }}>
             <Stack spacing={3}>
               <Skeleton variant="rounded" height={280} />
               <Skeleton variant="rounded" height={200} />
@@ -990,28 +990,7 @@ export default function ProfilePageClient({ userId }: ProfilePageClientProps) {
             alignItems: 'start',
           }}
         >
-          <Grid size={{ xs: 12, md: 8 }}>
-            <Stack spacing={4}>
-              <ProfileHeader username={profile.username ?? `User ${profile.id}`} />
-
-              {error ? <Alert severity="warning">{error}</Alert> : null}
-
-              <ProfileSection
-                title="Posts"
-                items={profilePosts}
-                onContentChange={() => void reloadProfileContent()}
-                emptyTitle="No content yet"
-                emptyBody="Posts and comments published by this user will appear here."
-              />
-              {hasMoreContent ? (
-                <Box ref={loadMoreContentRef} sx={{ py: 2 }}>
-                  {loadingMoreContent ? <Skeleton variant="rounded" height={72} /> : null}
-                </Box>
-              ) : null}
-            </Stack>
-          </Grid>
-
-          <Grid size={{ xs: 12, md: 4 }}>
+          <Grid size={{ xs: 12, md: 4 }} sx={{ order: { xs: 1, md: 2 } }}>
             <ProfileSidebar
               profile={profile}
               isOwnProfile={isOwnProfile}
@@ -1043,6 +1022,27 @@ export default function ProfilePageClient({ userId }: ProfilePageClientProps) {
               onAvatarDraftChange={setDraftAvatar}
               onAvatarApply={handleAvatarApply}
             />
+          </Grid>
+
+          <Grid size={{ xs: 12, md: 8 }} sx={{ order: { xs: 2, md: 1 } }}>
+            <Stack spacing={4}>
+              <ProfileHeader username={profile.username ?? `User ${profile.id}`} />
+
+              {error ? <Alert severity="warning">{error}</Alert> : null}
+
+              <ProfileSection
+                title="Posts"
+                items={profilePosts}
+                onContentChange={() => void reloadProfileContent()}
+                emptyTitle="No content yet"
+                emptyBody="Posts and comments published by this user will appear here."
+              />
+              {hasMoreContent ? (
+                <Box ref={loadMoreContentRef} sx={{ py: 2 }}>
+                  {loadingMoreContent ? <Skeleton variant="rounded" height={72} /> : null}
+                </Box>
+              ) : null}
+            </Stack>
           </Grid>
         </Grid>
       </Box>
