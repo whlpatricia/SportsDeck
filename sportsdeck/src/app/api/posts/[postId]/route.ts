@@ -219,6 +219,7 @@ export async function POST(
                     postId: createdComment.id,
                     reason: `New comment moderation: ${reason}`,
                     aiScore: Number(toxicity_score),
+                    aiVerdict: reason,
                     reporterId: 1
                 }
             });
@@ -326,21 +327,30 @@ export async function PATCH(
     const newContent = content !== undefined ? content : post.history[0]?.content;
 
     // Moderation logic outside transaction to avoid timeouts
-    let moderationData = { toxicity_score: 0, reason: "" };
+    let moderationData: any = { toxicity_score: 0, reason: "" };
     try {
       const moderationResponse = await useGeminiToModerate(newContent);
-      moderationData = JSON.parse(moderationResponse);
+      // Clean up the response text just in case
+      let cleanResponse = moderationResponse.trim();
+      // Handle potential markdown if strip failed
+      if (cleanResponse.includes('{')) {
+          cleanResponse = cleanResponse.substring(cleanResponse.indexOf('{'), cleanResponse.lastIndexOf('}') + 1);
+      }
+      moderationData = JSON.parse(cleanResponse);
     } catch (e) {
       console.error("Moderation parse error:", e);
     }
-    const { toxicity_score, reason } = moderationData;
+    
+    const toxicityScore = Number(moderationData.toxicity_score) || 0;
+    const moderationReason = moderationData.reason || "";
 
-    if (toxicity_score && Number(toxicity_score) > 6) {
+    if (toxicityScore > 6) {
       await prisma.report.create({
         data: {
           postId: post.id,
-          reason: `Post edit blocked (toxic content): ${reason}`,
-          aiScore: Number(toxicity_score),
+          reason: `Post edit blocked (toxic content): ${moderationReason}`,
+          aiScore: toxicityScore,
+          aiVerdict: moderationReason,
           reporterId: 1, // System reporter
         },
       });
@@ -350,7 +360,7 @@ export async function PATCH(
       });
       return NextResponse.json({ 
         error: "Your edit was blocked due to inappropriate content.",
-        reason: reason 
+        reason: moderationReason 
       }, { status: 400 });
     }
 
@@ -401,11 +411,6 @@ export async function DELETE(
   const postId = Number(postIdParam);
   if (isNaN(postId)) {
     return NextResponse.json({ error: "Invalid post ID" }, { status: 400 });
-  }
-
-  const body = await _request.json().catch(() => null);
-  if (!body || typeof body !== "object") {
-    return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
   }
   
   const post = await prisma.post.findUnique({

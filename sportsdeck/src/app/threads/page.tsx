@@ -25,6 +25,7 @@ export default function ThreadsPage() {
   const [loading, setLoading] = useState(true);
 
   // Filters state
+  const [filterQuery, setFilterQuery] = useState('');
   const [filterAuthor, setFilterAuthor] = useState('');
   const [filterTeam, setFilterTeam] = useState('');
   const [filterTags, setFilterTags] = useState('');
@@ -32,7 +33,7 @@ export default function ThreadsPage() {
   const [filterDateTo, setFilterDateTo] = useState('');
   
   const [appliedFilters, setAppliedFilters] = useState({
-    author: '', team: '', tags: '', dateFrom: '', dateTo: ''
+    query: '', author: '', team: '', tags: '', dateFrom: '', dateTo: ''
   });
   
   const router = useRouter();
@@ -81,6 +82,7 @@ export default function ThreadsPage() {
 
   const applyFilters = () => {
     setAppliedFilters({
+      query: filterQuery.trim(),
       author: filterAuthor.trim(),
       team: filterTeam.trim(),
       tags: filterTags.trim(),
@@ -93,12 +95,13 @@ export default function ThreadsPage() {
   };
 
   const clearFilters = () => {
+    setFilterQuery('');
     setFilterAuthor('');
     setFilterTeam('');
     setFilterTags('');
     setFilterDateFrom('');
     setFilterDateTo('');
-    setAppliedFilters({ author: '', team: '', tags: '', dateFrom: '', dateTo: '' });
+    setAppliedFilters({ query: '', author: '', team: '', tags: '', dateFrom: '', dateTo: '' });
     setPage(1);
     setThreads([]);
     setHasMore(true);
@@ -111,6 +114,7 @@ export default function ThreadsPage() {
       try {
         let url = `/api/threads?page=${page}&pageSize=10`;
         
+        if (appliedFilters.query) url += `&query=${encodeURIComponent(appliedFilters.query)}`;
         if (appliedFilters.author) url += `&authorName=${encodeURIComponent(appliedFilters.author)}`;
         if (appliedFilters.team) url += `&teamName=${encodeURIComponent(appliedFilters.team)}`;
         if (appliedFilters.tags) url += `&tagNames=${encodeURIComponent(appliedFilters.tags)}`;
@@ -321,6 +325,7 @@ export default function ThreadsPage() {
   };
 
   const hasActiveFilters = Boolean(
+    appliedFilters.query ||
     appliedFilters.author || 
     appliedFilters.team || 
     appliedFilters.tags || 
@@ -330,11 +335,42 @@ export default function ThreadsPage() {
 
   return (
       <Container maxWidth="md" sx={{ py: { xs: 2.5, sm: 4 }, px: { xs: 2, sm: 3 }, position: 'relative' }}>
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
         <Typography variant="h4" fontWeight="bold">
           Discussions
         </Typography>
       </Box>
+
+      {/* Main Search Bar */}
+      <Paper 
+        elevation={2} 
+        sx={{ 
+          p: 2, 
+          mb: 3, 
+          borderRadius: 2, 
+          display: 'flex', 
+          gap: 1,
+          bgcolor: 'background.paper'
+        }}
+      >
+        <TextField
+          fullWidth
+          placeholder="Search thread titles or content..."
+          value={filterQuery}
+          onChange={(e) => setFilterQuery(e.target.value)}
+          onKeyDown={handleKeyPress}
+          variant="outlined"
+          size="medium"
+        />
+        <Button 
+          variant="contained" 
+          color="primary" 
+          onClick={applyFilters}
+          sx={{ px: 4, fontWeight: 'bold' }}
+        >
+          Search
+        </Button>
+      </Paper>
 
       {/* Filter Accordion */}
       <Accordion sx={{ mb: 4, borderRadius: 2, '&:before': { display: 'none' } }} elevation={1}>

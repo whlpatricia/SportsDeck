@@ -8,6 +8,7 @@ import ExpandLessIcon from '@mui/icons-material/ExpandLess';
 import EditIcon from '@mui/icons-material/Edit';
 import PollIcon from '@mui/icons-material/Poll';
 import FlagIcon from '@mui/icons-material/Flag';
+import DeleteIcon from '@mui/icons-material/Delete';
 import { 
   Box, Paper, Avatar, Typography, Button, Collapse, TextField, CircularProgress,
   IconButton, Tooltip, Dialog, DialogTitle, DialogContent, DialogActions, Alert
@@ -72,11 +73,34 @@ export default function CommentNode({
   const [previewVersion, setPreviewVersion] = useState<{ content: string } | null>(null);
 
   const [reportModalOpen, setReportModalOpen] = useState(false);
+  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   
   const MAX_DEPTH = 5; // 0 to 5 = 6 levels of nesting
   const isOwner = user && user.id === comment.authorId;
   const polls = comment.polls || [];
   
+  const handleDelete = async (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setDeleting(true);
+    try {
+      const res = await fetch(`/api/posts/${comment.id}`, {
+        method: 'DELETE',
+        headers: {
+          'Authorization': `Bearer ${localStorage.getItem('token')}`
+        }
+      });
+      if (res.ok) {
+        onReplySuccess();
+      }
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setDeleting(false);
+      setDeleteConfirmOpen(false);
+    }
+  };
+
   const handleTranslate = async (e: React.MouseEvent) => {
     e.stopPropagation();
     if (isTranslated) {
@@ -288,6 +312,14 @@ export default function CommentNode({
               </Tooltip>
               <Tooltip title="Add Poll">
                 <IconButton size="small" onClick={() => setPollModalOpen(true)}><PollIcon fontSize="small" /></IconButton>
+              </Tooltip>
+              <Tooltip title="Delete Comment">
+                <IconButton size="small" onClick={(e) => {
+                  e.stopPropagation();
+                  setDeleteConfirmOpen(true);
+                }} color="error">
+                  <DeleteIcon fontSize="small" />
+                </IconButton>
               </Tooltip>
             </Box>
           )}
@@ -503,6 +535,19 @@ export default function CommentNode({
         open={reportModalOpen} 
         onClose={() => setReportModalOpen(false)} 
       />
+
+      <Dialog open={deleteConfirmOpen} onClose={() => setDeleteConfirmOpen(false)} onClick={(e) => e.stopPropagation()}>
+        <DialogTitle>Delete Comment?</DialogTitle>
+        <DialogContent>
+          <Typography>Are you sure you want to delete this comment? This action cannot be undone.</Typography>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setDeleteConfirmOpen(false)} disabled={deleting}>Cancel</Button>
+          <Button onClick={handleDelete} color="error" variant="contained" disabled={deleting}>
+            {deleting ? <CircularProgress size={24} color="inherit" /> : 'Delete'}
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Box>
   );
 }

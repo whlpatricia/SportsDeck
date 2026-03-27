@@ -131,6 +131,7 @@ model User {
   appeals           Appeal[]
   discussionThreads DiscussionThread[]
   isBanned          Boolean            @default(false)
+  refreshToken      String?
 }
 
 model Follow {
