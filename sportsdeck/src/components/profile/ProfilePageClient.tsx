@@ -9,6 +9,7 @@ import {
   Button,
   Card,
   CardContent,
+  Container,
   Dialog,
   DialogActions,
   DialogContent,
@@ -254,7 +255,7 @@ function ActivityCard({
                   borderColor: 'divider',
                   display: 'grid',
                   gridTemplateColumns: `repeat(${Math.max(points.length, 1)}, minmax(0, 1fr))`,
-                  gap: 1,
+                  gap: 0.5,
                   alignItems: 'end',
                 }}
               >
@@ -516,9 +517,9 @@ function ProfileSidebar({
 function ProfileSkeleton() {
   return (
     <Box sx={{ minHeight: 'calc(100vh - 64px)', bgcolor: 'background.default' }}>
-      <Box sx={{ maxWidth: 1240, mx: 'auto', px: { xs: 2, sm: 3, md: 5 }, py: { xs: 4, md: 6 } }}>
+      <Container maxWidth="md" sx={{ py: { xs: 2.5, md: 4 }, px: { xs: 2, md: 3 } }}>
         <Grid container spacing={{ xs: 4, md: 6 }}>
-          <Grid size={{ xs: 12, md: 8 }}>
+          <Grid size={{ xs: 12, md: 7 }}>
             <Stack spacing={3}>
               <Skeleton variant="text" width="40%" height={72} />
               <Skeleton variant="rounded" height={48} />
@@ -527,14 +528,14 @@ function ProfileSkeleton() {
               ))}
             </Stack>
           </Grid>
-          <Grid size={{ xs: 12, md: 4 }} sx={{ order: { xs: 1, md: 1 } }}>
+          <Grid size={{ xs: 12, md: 5 }} sx={{ order: { xs: 1, md: 1 } }}>
             <Stack spacing={3}>
               <Skeleton variant="rounded" height={280} />
               <Skeleton variant="rounded" height={200} />
             </Stack>
           </Grid>
         </Grid>
-      </Box>
+      </Container>
     </Box>
   );
 }
@@ -961,9 +962,9 @@ export default function ProfilePageClient({ userId }: ProfilePageClientProps) {
   if (error && !profile) {
     return (
       <Box sx={{ minHeight: 'calc(100vh - 64px)', bgcolor: 'background.default' }}>
-        <Box sx={{ maxWidth: 1240, mx: 'auto', px: { xs: 2, sm: 3, md: 5 }, py: { xs: 4, md: 6 } }}>
+        <Container maxWidth="md" sx={{ py: { xs: 2.5, md: 4 }, px: { xs: 2, md: 3 } }}>
           <Alert severity="error">{error}</Alert>
-        </Box>
+        </Container>
       </Box>
     );
   }
@@ -974,23 +975,15 @@ export default function ProfilePageClient({ userId }: ProfilePageClientProps) {
 
   return (
     <Box component="main" sx={{ minHeight: 'calc(100vh - 64px)', bgcolor: 'background.default' }}>
-      <Box
-        sx={{
-          width: '100%',
-          maxWidth: 1240,
-          mx: 'auto',
-          px: { xs: 2, sm: 3, md: 5 },
-          py: { xs: 4, md: 6 },
-        }}
-      >
+      <Container maxWidth="md" sx={{ py: { xs: 2.5, md: 4 }, px: { xs: 2, md: 3 } }}>
         <Grid
           container
-          spacing={{ xs: 4, md: 6 }}
+          spacing={{ xs: 4, md: 4 }}
           sx={{
             alignItems: 'start',
           }}
         >
-          <Grid size={{ xs: 12, md: 4 }} sx={{ order: { xs: 1, md: 2 } }}>
+          <Grid size={{ xs: 12, md: 5 }} sx={{ order: { xs: 1, md: 2 } }}>
             <ProfileSidebar
               profile={profile}
               isOwnProfile={isOwnProfile}
@@ -1024,7 +1017,7 @@ export default function ProfilePageClient({ userId }: ProfilePageClientProps) {
             />
           </Grid>
 
-          <Grid size={{ xs: 12, md: 8 }} sx={{ order: { xs: 2, md: 1 } }}>
+          <Grid size={{ xs: 12, md: 7 }} sx={{ order: { xs: 2, md: 1 } }}>
             <Stack spacing={4}>
               <ProfileHeader username={profile.username ?? `User ${profile.id}`} />
 
@@ -1045,7 +1038,7 @@ export default function ProfilePageClient({ userId }: ProfilePageClientProps) {
             </Stack>
           </Grid>
         </Grid>
-      </Box>
+      </Container>
     </Box>
   );
 }

@@ -5,6 +5,7 @@ import {
   Alert,
   Box,
   CircularProgress,
+  Container,
   IconButton,
   Paper,
   Stack,
@@ -331,15 +332,7 @@ export default function MatchesPage() {
       component="main"
       sx={{ minHeight: 'calc(100vh - 64px)', bgcolor: 'background.default' }}
     >
-      <Box
-        sx={{
-          width: '100%',
-          maxWidth: 1240,
-          mx: 'auto',
-          px: { xs: 2, sm: 3, md: 5 },
-          py: { xs: 4, md: 6 },
-        }}
-      >
+      <Container maxWidth="md" sx={{ py: { xs: 2.5, md: 4 }, px: { xs: 2, md: 3 } }}>
         <Stack spacing={4}>
           <Box>
             <Typography variant="h2" fontWeight={900} sx={{ fontSize: { xs: '2.3rem', md: '3.2rem' }, letterSpacing: '-0.04em' }}>
@@ -423,24 +416,22 @@ export default function MatchesPage() {
               <Box
                 sx={{
                   display: 'grid',
-                  gridTemplateColumns: {
-                    xs: 'repeat(2, minmax(0, 1fr))',
-                    md: 'repeat(7, minmax(0, 1fr))',
-                  },
-                  gap: 1.5,
+                  gridTemplateColumns: 'repeat(7, minmax(0, 1fr))',
+                  gap: { xs: 0.75, md: 1.5 },
                 }}
               >
                 {matchday?.days.map((day) => {
                   const isSelected = day.date === matchday.selectedDate;
                   const isToday = day.date === TODAY_KEY;
+                  const dayNumber = parseLocalDate(day.date).getDate();
                   return (
                     <Paper
                       key={day.date}
                       elevation={0}
                       onClick={() => setSelectedDate(day.date)}
                       sx={{
-                        p: 1.5,
-                        minHeight: 116,
+                        p: { xs: 0.75, md: 1.5 },
+                        minHeight: { xs: 'unset', md: 116 },
                         borderRadius: 2.5,
                         border: 1,
                         borderColor: isSelected ? 'primary.main' : 'divider',
@@ -453,7 +444,26 @@ export default function MatchesPage() {
                         },
                       }}
                     >
-                      <Stack spacing={2.5} sx={{ height: '100%', justifyContent: 'space-between' }}>
+                      {/* Mobile: date number + match count only */}
+                      <Stack
+                        alignItems="center"
+                        justifyContent="center"
+                        spacing={0.5}
+                        sx={{ display: { xs: 'flex', md: 'none' }, py: 0.5 }}
+                      >
+                        <Typography fontWeight={900} sx={{ fontSize: '1.1rem', lineHeight: 1 }}>
+                          {dayNumber}
+                        </Typography>
+                        <Typography sx={{ fontSize: '0.65rem', fontWeight: 700, color: 'text.secondary', lineHeight: 1 }}>
+                          {day.matchCount}G
+                        </Typography>
+                      </Stack>
+
+                      {/* Desktop: full card */}
+                      <Stack
+                        spacing={2.5}
+                        sx={{ height: '100%', justifyContent: 'space-between', display: { xs: 'none', md: 'flex' } }}
+                      >
                         <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 1 }}>
                           <Typography fontWeight={800}>{formatMonthDay(day.date)}</Typography>
                           <Typography fontWeight={800}>{formatDayShort(day.date)}</Typography>
@@ -496,7 +506,7 @@ export default function MatchesPage() {
                         xs: '1fr',
                         lg: 'repeat(3, minmax(0, 1fr))',
                       },
-                      gap: 2,
+                      gap: { xs: 1.25, md: 2 },
                     }}
                   >
                     {matches.map((match) => {
@@ -507,15 +517,10 @@ export default function MatchesPage() {
                             elevation={0}
                             onClick={() => void handleMatchClick(match.id)}
                             sx={{
-                              p: 2.25,
                               border: 1,
                               borderColor: 'divider',
                               borderRadius: 3,
                               bgcolor: 'background.paper',
-                              minHeight: 258,
-                              display: 'flex',
-                              flexDirection: 'column',
-                              gap: 3,
                               cursor: 'pointer',
                               position: 'relative',
                               transition: 'border-color 0.2s ease, transform 0.2s ease',
@@ -542,35 +547,121 @@ export default function MatchesPage() {
                               </Box>
                             )}
 
-                            <Box>
+                            {/* Mobile layout: compact horizontal row */}
+                            <Box
+                              sx={{
+                                display: { xs: 'flex', md: 'none' },
+                                alignItems: 'center',
+                                gap: 1.5,
+                                px: 1.75,
+                                py: 1.25,
+                              }}
+                            >
                               <Typography
                                 component="span"
                                 sx={{
-                                  display: 'inline-flex',
-                                  px: 1.25,
-                                  py: 0.4,
+                                  flexShrink: 0,
+                                  px: 0.9,
+                                  py: 0.3,
                                   borderRadius: 1,
                                   bgcolor: 'action.hover',
                                   fontWeight: 900,
-                                  fontSize: '0.95rem',
+                                  fontSize: '0.7rem',
+                                  letterSpacing: '0.03em',
                                 }}
                               >
                                 {formatStatus(match.status)}
                               </Typography>
+
+                              <Stack spacing={0.4} sx={{ flex: 1, minWidth: 0 }}>
+                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                                  <Box
+                                    component="img"
+                                    src={match.homeTeam.logo ?? undefined}
+                                    alt={match.homeTeam.name}
+                                    sx={{ width: 18, height: 18, objectFit: 'contain', flexShrink: 0 }}
+                                  />
+                                  <Typography
+                                    fontWeight={700}
+                                    noWrap
+                                    sx={{ fontSize: '0.85rem', flex: 1, minWidth: 0 }}
+                                  >
+                                    {match.homeTeam.name}
+                                  </Typography>
+                                  <Typography fontWeight={900} sx={{ fontSize: '0.95rem', flexShrink: 0 }}>
+                                    {scoreValue(match.homeTeamScore)}
+                                  </Typography>
+                                </Box>
+                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                                  <Box
+                                    component="img"
+                                    src={match.awayTeam.logo ?? undefined}
+                                    alt={match.awayTeam.name}
+                                    sx={{ width: 18, height: 18, objectFit: 'contain', flexShrink: 0 }}
+                                  />
+                                  <Typography
+                                    fontWeight={700}
+                                    noWrap
+                                    sx={{ fontSize: '0.85rem', flex: 1, minWidth: 0, color: 'text.secondary' }}
+                                  >
+                                    {match.awayTeam.name}
+                                  </Typography>
+                                  <Typography fontWeight={900} sx={{ fontSize: '0.95rem', flexShrink: 0, color: 'text.secondary' }}>
+                                    {scoreValue(match.awayTeamScore)}
+                                  </Typography>
+                                </Box>
+                              </Stack>
+
+                              <Stack alignItems="flex-end" spacing={0.25} sx={{ flexShrink: 0 }}>
+                                <Typography sx={{ fontSize: '0.72rem', color: 'text.secondary', fontWeight: 600 }}>
+                                  {formatKickoff(match.matchDate)}
+                                </Typography>
+                                <Typography noWrap sx={{ fontSize: '0.68rem', color: 'text.disabled', maxWidth: 80 }}>
+                                  {match.league.name}
+                                </Typography>
+                              </Stack>
                             </Box>
 
-                            <Stack spacing={2.25}>
-                              <TeamRow name={match.homeTeam.name} logo={match.homeTeam.logo} score={match.homeTeamScore} />
-                              <TeamRow name={match.awayTeam.name} logo={match.awayTeam.logo} score={match.awayTeamScore} />
-                            </Stack>
+                            {/* Desktop layout: tall card */}
+                            <Box
+                              sx={{
+                                display: { xs: 'none', md: 'flex' },
+                                flexDirection: 'column',
+                                gap: 3,
+                                p: 2.25,
+                                minHeight: 258,
+                              }}
+                            >
+                              <Box>
+                                <Typography
+                                  component="span"
+                                  sx={{
+                                    display: 'inline-flex',
+                                    px: 1.25,
+                                    py: 0.4,
+                                    borderRadius: 1,
+                                    bgcolor: 'action.hover',
+                                    fontWeight: 900,
+                                    fontSize: '0.95rem',
+                                  }}
+                                >
+                                  {formatStatus(match.status)}
+                                </Typography>
+                              </Box>
 
-                            <Box sx={{ mt: 'auto' }}>
-                              <Typography variant="h5" sx={{ fontSize: '1.05rem' }}>
-                                Venue: {match.venue || 'TBD'}
-                              </Typography>
-                              <Typography variant="body2" color="text.secondary" sx={{ mt: 0.75 }}>
-                                {match.league.name} • {formatKickoff(match.matchDate)}
-                              </Typography>
+                              <Stack spacing={2.25}>
+                                <TeamRow name={match.homeTeam.name} logo={match.homeTeam.logo} score={match.homeTeamScore} />
+                                <TeamRow name={match.awayTeam.name} logo={match.awayTeam.logo} score={match.awayTeamScore} />
+                              </Stack>
+
+                              <Box sx={{ mt: 'auto' }}>
+                                <Typography variant="h5" sx={{ fontSize: '1.05rem' }}>
+                                  Venue: {match.venue || 'TBD'}
+                                </Typography>
+                                <Typography variant="body2" color="text.secondary" sx={{ mt: 0.75 }}>
+                                  {match.league.name} • {formatKickoff(match.matchDate)}
+                                </Typography>
+                              </Box>
                             </Box>
                           </Paper>
                         </Tooltip>
@@ -591,7 +682,7 @@ export default function MatchesPage() {
             </>
           )}
         </Stack>
-      </Box>
+      </Container>
     </Box>
   );
 }
