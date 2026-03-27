@@ -11,6 +11,7 @@ import EditIcon from '@mui/icons-material/Edit';
 import PollIcon from '@mui/icons-material/Poll';
 import ReplyIcon from '@mui/icons-material/Reply';
 import FlagIcon from '@mui/icons-material/Flag';
+import DeleteIcon from '@mui/icons-material/Delete';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import ExpandLessIcon from '@mui/icons-material/ExpandLess';
 import Link from 'next/link';

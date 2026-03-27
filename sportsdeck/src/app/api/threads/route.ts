@@ -29,6 +29,7 @@ export async function GET(request: NextRequest) {
   const pageParam = params.get("page");
   const pageSizeParam = params.get("pageSize");
   const titleParam = params.get("title");
+  const queryParam = params.get("query");
   
   const dateFromParam = params.get("dateFrom");
   const dateToParam = params.get("dateTo");
@@ -94,6 +95,18 @@ export async function GET(request: NextRequest) {
               title: {
                 contains: titleParam,
               },
+            },
+          },
+        },
+      }),
+      ...(queryParam && {
+        mainPost: {
+          history: {
+            some: {
+              OR: [
+                { title: { contains: queryParam } },
+                { content: { contains: queryParam } },
+              ],
             },
           },
         },
