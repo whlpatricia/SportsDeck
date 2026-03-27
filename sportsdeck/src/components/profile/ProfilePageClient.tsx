@@ -576,7 +576,7 @@ export default function ProfilePageClient({ userId }: ProfilePageClientProps) {
         fetch(`/api/user/${userId}/profile`, {
           cache: 'no-store',
         }),
-        fetch(`/api/user/${userId}/content?page=1&pageSize=50`, {
+        fetch(`/api/user/${userId}/content?page=1&pageSize=10`, {
           cache: 'no-store',
         }),
       ]);
@@ -602,7 +602,7 @@ export default function ProfilePageClient({ userId }: ProfilePageClientProps) {
         let totalPages = 1;
 
         while (page <= totalPages) {
-          const response = await fetch(`/api/user/${userId}/followers?page=${page}&pageSize=50`, {
+          const response = await fetch(`/api/user/${userId}/followers?page=${page}&pageSize=10`, {
             cache: 'no-store',
           });
           const payload = (await response.json()) as Record<'followers', UserListResponse> | { error?: string };
@@ -681,7 +681,7 @@ export default function ProfilePageClient({ userId }: ProfilePageClientProps) {
   const reloadProfileContent = async () => {
     try {
       setError(null);
-      const response = await fetch(`/api/user/${userId}/content?page=1&pageSize=50`, {
+      const response = await fetch(`/api/user/${userId}/content?page=1&pageSize=10`, {
         cache: 'no-store',
       });
       const payload = (await response.json()) as ContentResponse | { error?: string };
@@ -709,7 +709,7 @@ export default function ProfilePageClient({ userId }: ProfilePageClientProps) {
       let totalPages = 1;
 
       while (page <= totalPages) {
-        const response = await fetch(`/api/teams?page=${page}&pageSize=50`, {
+        const response = await fetch(`/api/teams?page=${page}&pageSize=10`, {
           cache: 'no-store',
         });
 
@@ -737,7 +737,7 @@ export default function ProfilePageClient({ userId }: ProfilePageClientProps) {
     try {
       setLoadingMoreContent(true);
       const nextPage = contentPage + 1;
-      const response = await fetch(`/api/user/${userId}/content?page=${nextPage}&pageSize=50`, {
+      const response = await fetch(`/api/user/${userId}/content?page=${nextPage}&pageSize=10`, {
         cache: 'no-store',
       });
       const payload = (await response.json()) as ContentResponse | { error?: string };

@@ -91,7 +91,7 @@ export default function UserConnectionListPageClient({
           fetch(`/api/user/${userId}/profile`, {
             cache: 'no-store',
           }),
-          fetch(`/api/user/${userId}/${listType}?page=1&pageSize=50`, {
+          fetch(`/api/user/${userId}/${listType}?page=1&pageSize=10`, {
             cache: 'no-store',
           }),
         ]);
@@ -139,7 +139,7 @@ export default function UserConnectionListPageClient({
     try {
       setLoadingMore(true);
       const nextPage = page + 1;
-      const response = await fetch(`/api/user/${userId}/${listType}?page=${nextPage}&pageSize=50`, {
+      const response = await fetch(`/api/user/${userId}/${listType}?page=${nextPage}&pageSize=10`, {
         cache: 'no-store',
       });
       const payload = (await response.json()) as Record<ConnectionListType, UserListResponse> | { error?: string };
