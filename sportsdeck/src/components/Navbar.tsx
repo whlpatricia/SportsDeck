@@ -47,6 +47,16 @@ export default function Navbar() {
       <Button component={Link} href="/digests" color="inherit" onClick={closeMobileMenu}>
         Digests
       </Button>
+      {user?.role === 'admin' && (
+        <>
+          <Button component={Link} href="/admin/reports" color="error" onClick={closeMobileMenu} sx={{ fontWeight: 'bold' }}>
+            Admin Reports
+          </Button>
+          <Button component={Link} href="/admin/appeals" color="error" onClick={closeMobileMenu} sx={{ fontWeight: 'bold' }}>
+            Admin Appeals
+          </Button>
+        </>
+      )}
     </>
   );
 
@@ -82,6 +92,16 @@ export default function Navbar() {
 
   return (
     <AppBar position="sticky" elevation={0} sx={{ borderBottom: 1, borderColor: 'divider', bgcolor: 'background.paper', color: 'text.primary' }}>
+      {user?.isBanned && (
+        <Box sx={{ bgcolor: 'error.main', color: 'white', py: 0.5, px: 2, textAlign: 'center' }}>
+          <Typography variant="caption" fontWeight="bold">
+            YOUR ACCOUNT IS BANNED. YOU HAVE LIMITED ACCESS.
+            <Button component={Link} href="/appeal" size="small" sx={{ color: 'white', ml: 1, textDecoration: 'underline', '&:hover': { bgcolor: 'rgba(255,255,255,0.1)' } }}>
+              Appeal Ban
+            </Button>
+          </Typography>
+        </Box>
+      )}
       <Toolbar sx={{ justifyContent: 'space-between', gap: 1, minHeight: { xs: 64, sm: 72 } }}>
         <Box component={Link} href="/" sx={{ display: 'flex', alignItems: 'center', textDecoration: 'none', color: 'inherit', minWidth: 0 }}>
           <SportsSoccerIcon sx={{ mr: 1, color: 'primary.main' }} />

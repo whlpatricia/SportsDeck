@@ -9,11 +9,13 @@ import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import AccessTimeIcon from '@mui/icons-material/AccessTime';
 import EditIcon from '@mui/icons-material/Edit';
 import PollIcon from '@mui/icons-material/Poll';
+import FlagIcon from '@mui/icons-material/Flag';
 import { useParams, useRouter } from 'next/navigation';
 import { useAuth } from '@/components/AuthProvider';
 import CommentNode from '@/components/CommentNode';
 import HistoryTimeline from '@/components/HistoryTimeline';
 import FollowButton from '@/components/FollowButton';
+import ReportModal from '@/components/ReportModal';
 
 const formatDate = (dateString: string) => {
   return new Date(dateString).toLocaleDateString(undefined, { 
@@ -50,6 +52,8 @@ export default function PostDetailPage() {
 
   const [historyOpen, setHistoryOpen] = useState(false);
   const [previewVersion, setPreviewVersion] = useState<any>(null);
+
+  const [reportModalOpen, setReportModalOpen] = useState(false);
 
   const handleTranslate = async () => {
     if (isTranslated) {
@@ -241,6 +245,16 @@ export default function PostDetailPage() {
               </Tooltip>
             </Box>
           )}
+
+          {!isOwner && user && (
+            <Box sx={{ flexShrink: 0 }}>
+              <Tooltip title="Report Post">
+                <IconButton onClick={() => setReportModalOpen(true)} color="error">
+                  <FlagIcon />
+                </IconButton>
+              </Tooltip>
+            </Box>
+          )}
         </Box>
 
         <Typography variant="body1" sx={{ whiteSpace: 'pre-wrap', mb: 4, lineHeight: 1.6, fontSize: '1.1rem' }}>
@@ -360,6 +374,12 @@ export default function PostDetailPage() {
         </DialogActions>
       </Dialog>
 
+      <ReportModal 
+        postId={Number(postId)} 
+        open={reportModalOpen} 
+        onClose={() => setReportModalOpen(false)} 
+      />
     </Container>
   );
 }
+

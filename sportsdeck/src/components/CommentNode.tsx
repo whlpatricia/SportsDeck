@@ -7,6 +7,7 @@ import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import ExpandLessIcon from '@mui/icons-material/ExpandLess';
 import EditIcon from '@mui/icons-material/Edit';
 import PollIcon from '@mui/icons-material/Poll';
+import FlagIcon from '@mui/icons-material/Flag';
 import { 
   Box, Paper, Avatar, Typography, Button, Collapse, TextField, CircularProgress,
   IconButton, Tooltip, Dialog, DialogTitle, DialogContent, DialogActions, Alert
@@ -17,6 +18,7 @@ import PollWidget from '@/components/PollWidget';
 import HistoryTimeline from '@/components/HistoryTimeline';
 import type { UserProfilePost } from '@/types';
 import FollowButton from '@/components/FollowButton';
+import ReportModal from '@/components/ReportModal';
 
 const formatDate = (dateString: string) => {
   return new Date(dateString).toLocaleDateString(undefined, { 
@@ -68,6 +70,8 @@ export default function CommentNode({
 
   const [historyOpen, setHistoryOpen] = useState(false);
   const [previewVersion, setPreviewVersion] = useState<{ content: string } | null>(null);
+
+  const [reportModalOpen, setReportModalOpen] = useState(false);
   
   const MAX_DEPTH = 5; // 0 to 5 = 6 levels of nesting
   const isOwner = user && user.id === comment.authorId;
@@ -287,6 +291,16 @@ export default function CommentNode({
               </Tooltip>
             </Box>
           )}
+
+          {!isOwner && user && (
+            <Box onClick={(e) => e.stopPropagation()} sx={{ flexShrink: 0 }}>
+              <Tooltip title="Report Comment">
+                <IconButton size="small" onClick={() => setReportModalOpen(true)} color="error">
+                  <FlagIcon fontSize="small" />
+                </IconButton>
+              </Tooltip>
+            </Box>
+          )}
         </Box>
 
         {isDigest ? (
@@ -483,6 +497,12 @@ export default function CommentNode({
           </Button>
         </DialogActions>
       </Dialog>
+
+      <ReportModal 
+        postId={comment.id} 
+        open={reportModalOpen} 
+        onClose={() => setReportModalOpen(false)} 
+      />
     </Box>
   );
 }
