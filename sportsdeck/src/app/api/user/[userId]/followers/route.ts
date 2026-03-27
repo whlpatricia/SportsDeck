@@ -41,8 +41,8 @@ export async function GET(req: Request, { params }: { params: Promise<{ userId: 
     return NextResponse.json(
       {
         followers: {
-          ...followers,
-          items: followers.items.map((f) => (f as { follower: unknown }).follower),
+          data: followers.data.map((f) => (f as { follower: unknown }).follower),
+          pagination: followers.pagination,
         },
       }
     );

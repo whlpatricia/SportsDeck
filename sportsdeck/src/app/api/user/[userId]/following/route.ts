@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "../../../../../../prisma/db";
-import { getUserIdFromParams, getAuthUser } from "@/lib/authHelper";
+import { getUserIdFromParams } from "@/lib/authHelper";
 import paginatedFindMany from "@/lib/pagination";
 
 export async function GET(req: Request, { params }: { params: Promise<{ userId: string }> }) {
@@ -41,8 +41,8 @@ export async function GET(req: Request, { params }: { params: Promise<{ userId: 
     return NextResponse.json(
       {
         following: {
-          ...following,
-          items: following.data.map((f) => (f as { following: unknown }).following),
+          data: following.data.map((f) => (f as { following: unknown }).following),
+          pagination: following.pagination,
         },
       },
       { status: 200 },
