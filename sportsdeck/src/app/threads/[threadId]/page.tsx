@@ -10,6 +10,7 @@ import AccessTimeIcon from '@mui/icons-material/AccessTime';
 import EditIcon from '@mui/icons-material/Edit';
 import PollIcon from '@mui/icons-material/Poll';
 import ReplyIcon from '@mui/icons-material/Reply';
+import FlagIcon from '@mui/icons-material/Flag';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import ExpandLessIcon from '@mui/icons-material/ExpandLess';
 import Link from 'next/link';
@@ -19,6 +20,7 @@ import PollWidget from '@/components/PollWidget';
 import CommentNode from '@/components/CommentNode';
 import HistoryTimeline from '@/components/HistoryTimeline';
 import FollowButton from '@/components/FollowButton';
+import ReportModal from '@/components/ReportModal';
 
 const formatDate = (dateString: string) => {
   return new Date(dateString).toLocaleDateString(undefined, { 
@@ -62,6 +64,8 @@ export default function ThreadDetailPage() {
 
   const [historyOpen, setHistoryOpen] = useState(false);
   const [previewVersion, setPreviewVersion] = useState<any>(null);
+
+  const [reportModalOpen, setReportModalOpen] = useState(false);
 
   const handleTranslate = async () => {
     if (isTranslated) {
@@ -293,6 +297,16 @@ export default function ThreadDetailPage() {
               </Tooltip>
             </Box>
           )}
+
+          {!isOwner && user && (
+            <Box sx={{ flexShrink: 0 }}>
+              <Tooltip title="Report Post">
+                <IconButton onClick={() => setReportModalOpen(true)} color="error">
+                  <FlagIcon />
+                </IconButton>
+              </Tooltip>
+            </Box>
+          )}
         </Box>
 
         <Typography variant="h4" fontWeight="bold" gutterBottom sx={{ fontSize: { xs: '1.6rem', sm: '2.125rem' } }}>
@@ -466,6 +480,12 @@ export default function ThreadDetailPage() {
           </Button>
         </DialogActions>
       </Dialog>
+
+      <ReportModal 
+        postId={mainPost.id} 
+        open={reportModalOpen} 
+        onClose={() => setReportModalOpen(false)} 
+      />
     </Container>
   );
 }
