@@ -166,7 +166,7 @@ function ProfileSection({
               {item.kind === 'reply' && item.parentPost ? (
                 <Stack spacing={1.5}>
                   <Box sx={{ ml: { xs: 1, sm: 3 }, opacity: 0.9 }}>
-                    <CommentNode comment={item.parentPost} onReplySuccess={onContentChange} />
+                    <CommentNode comment={item.parentPost} onReplySuccess={onContentChange} hideReplies />
                   </Box>
                   <Box
                     sx={{
@@ -179,11 +179,11 @@ function ProfileSection({
                     <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 0.5 }}>
                       Reply
                     </Typography>
-                    <CommentNode comment={item.post} onReplySuccess={onContentChange} />
+                    <CommentNode comment={item.post} onReplySuccess={onContentChange} hideReplies />
                   </Box>
                 </Stack>
               ) : (
-                <CommentNode comment={item.post} onReplySuccess={onContentChange} />
+                <CommentNode comment={item.post} onReplySuccess={onContentChange} hideReplies />
               )}
             </Box>
           ))}

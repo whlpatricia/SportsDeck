@@ -24,6 +24,7 @@ export async function GET(
             },
             include: {
                 team: true,
+                match: { select: { status: true } },
                 tags: true,
                 mainPost: {
                     include: {
@@ -101,10 +102,16 @@ export async function GET(
             },
         });
 
+        const closedStatuses = ['FINISHED', 'TIMED'];
+        const isClosed = thread.match
+          ? closedStatuses.includes(thread.match.status.toUpperCase())
+          : false;
+
         return NextResponse.json({ 
           mainPost: thread.mainPost,
           comments: posts,
-          tags: thread.tags
+          tags: thread.tags,
+          isClosed,
          });
 
     } catch {

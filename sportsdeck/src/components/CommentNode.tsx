@@ -34,12 +34,16 @@ export default function CommentNode({
   comment, 
   onReplySuccess, 
   isDigest = false,
-  depth = 0 
+  depth = 0,
+  hideReplies = false,
+  threadClosed = false,
 }: { 
   comment: UserProfilePost, 
   onReplySuccess: () => void, 
   isDigest?: boolean,
-  depth?: number 
+  depth?: number,
+  hideReplies?: boolean,
+  threadClosed?: boolean,
 }) {
   const { user } = useAuth();
   const router = useRouter();
@@ -277,7 +281,7 @@ export default function CommentNode({
             <Typography variant="caption" color="text.secondary">• {formatDate(comment.createdAt)}</Typography>
           </Box>
           
-          {isOwner && (
+          {isOwner && !threadClosed && (
             <Box onClick={(e) => e.stopPropagation()} sx={{ flexShrink: 0 }}>
               <Tooltip title="Edit Comment">
                 <IconButton size="small" onClick={openEditModal}><EditIcon fontSize="small" /></IconButton>
@@ -367,7 +371,7 @@ export default function CommentNode({
             {historyOpen ? 'Close History' : 'View History'}
           </Button>
           
-          {replyCount > 0 && depth < MAX_DEPTH && (
+          {replyCount > 0 && depth < MAX_DEPTH && !hideReplies && (
             <Button 
               size="small" 
               color="secondary"
@@ -422,7 +426,9 @@ export default function CommentNode({
                   comment={reply} 
                   onReplySuccess={fetchReplies} 
                   isDigest={isDigest} 
-                  depth={depth + 1} 
+                  depth={depth + 1}
+                  hideReplies={hideReplies}
+                  threadClosed={threadClosed}
                 />
               ))
             )}
