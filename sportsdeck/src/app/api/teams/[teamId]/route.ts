@@ -44,7 +44,7 @@ export async function GET(
 // PUT
 export async function PUT(
     request: NextRequest,
-    { params }: { params: Promise<{ id: string }> }
+    { params }: { params: Promise<{ teamId: string }> }
 ) {
     // Authenticate user using lib/authHelper.ts
     const auth = await getAuthUser(request);
@@ -55,8 +55,8 @@ export async function PUT(
         return NextResponse.json({ error: "Admin access required" }, { status: 403 });
     }
 
-    const { id: teamIdParam } = await params;
-    const teamId = Number(teamIdParam); // use [id]
+    const { teamId: teamIdParam } = await params;
+    const teamId = Number(teamIdParam); // use [teamId]
     if (isNaN(teamId)) {
         return NextResponse.json({ error: "Invalid team id" }, { status: 400 });
     }

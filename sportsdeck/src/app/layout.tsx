@@ -21,18 +21,25 @@ export const metadata: Metadata = {
   description: "The Ultimate Hub for Sports Fans",
 };
 
+export const dynamic = "force-dynamic";
+
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const googleClientId = process.env.GOOGLE_CLIENT_ID || process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || "";
+  
+  // Server-side log to verify the ID is being picked up (visible in Railway logs)
+  console.log("RootLayout: Google Client ID length:", googleClientId.length);
+
   return (
     <html lang="en">
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
         <AppRouterCacheProvider>
-          <AuthProvider>
+          <AuthProvider googleClientId={googleClientId}>
             <ThemeRegistry>
               <Navbar />
               {children}

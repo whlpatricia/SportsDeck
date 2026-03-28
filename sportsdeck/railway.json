@@ -1,0 +1,13 @@
+{
+  "$schema": "https://railway.app/split.schema.json",
+  "build": {
+    "builder": "DOCKERFILE",
+    "dockerfilePath": "Dockerfile"
+  },
+  "deploy": {
+    "startCommand": "/app/scripts/start-prod.sh",
+    "restartPolicyType": "ON_FAILURE",
+    "healthCheckPath": "/api/matchday?date=2026-03-28",
+    "healthCheckTimeout": 100
+  }
+}

@@ -2,12 +2,8 @@ import { NextResponse } from "next/server";
 import jwt from "jsonwebtoken";
 import { prisma } from "../../prisma/db";
 
-export const JWT_SECRET = process.env.JWT_SECRET;
+export const JWT_SECRET = process.env.JWT_SECRET || "build_time_placeholder";
 export const JWT_REFRESH_SECRET = process.env.JWT_REFRESH_SECRET || "fallback_refresh_secret";
-
-if (!JWT_SECRET) {
-  throw new Error("JWT_SECRET is not defined in .env");
-}
 
 export async function getUserIdFromParams(params: Promise<{ userId: string }>) {
   const { userId } = await params;

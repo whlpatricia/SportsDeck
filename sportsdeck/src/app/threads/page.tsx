@@ -193,7 +193,7 @@ export default function ThreadsPage() {
       // Map tags to an array of strings. 
       // Existing tags from autocomplete are objects with { name: string },
       // FreeSolo custom inputs are raw strings.
-      const tagStrings = tags.map(t => typeof t === 'string' ? t : t.name).filter(Boolean);
+      const tagStrings = tags.map((t: any) => typeof t === 'string' ? t : t?.name).filter(Boolean);
 
       const threadRes = await fetch('/api/threads', {
         method: 'POST',
@@ -414,7 +414,7 @@ export default function ThreadsPage() {
         </AccordionSummary>
         <AccordionDetails>
           <Grid container spacing={2} alignItems="center">
-            <Grid item xs={12} sm={6} md={3}>
+            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
               <TextField
                 fullWidth
                 size="small"
@@ -424,7 +424,7 @@ export default function ThreadsPage() {
                 onKeyDown={handleKeyPress}
               />
             </Grid>
-            <Grid item xs={12} sm={6} md={3}>
+            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
               <TextField
                 fullWidth
                 size="small"
@@ -434,7 +434,7 @@ export default function ThreadsPage() {
                 onKeyDown={handleKeyPress}
               />
             </Grid>
-            <Grid item xs={12} sm={6} md={3}>
+            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
               <TextField
                 fullWidth
                 size="small"
@@ -445,7 +445,7 @@ export default function ThreadsPage() {
                 placeholder="e.g. transfers, injuries"
               />
             </Grid>
-            <Grid item xs={12} sm={6} md={3}>
+            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
               <TextField
                 fullWidth
                 size="small"
@@ -457,7 +457,7 @@ export default function ThreadsPage() {
                 onKeyDown={handleKeyPress}
               />
             </Grid>
-            <Grid item xs={12} sm={6} md={3}>
+            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
               <TextField
                 fullWidth
                 size="small"
@@ -469,7 +469,7 @@ export default function ThreadsPage() {
                 onKeyDown={handleKeyPress}
               />
             </Grid>
-            <Grid item xs={12} sm={6} md={9} sx={{ display: 'flex', justifyContent: { xs: 'stretch', md: 'flex-end' }, gap: 2, flexWrap: 'wrap' }}>
+            <Grid size={{ xs: 12, sm: 6, md: 9 }} sx={{ display: 'flex', justifyContent: { xs: 'stretch', md: 'flex-end' }, gap: 2, flexWrap: 'wrap' }}>
               <Button variant="outlined" color="inherit" onClick={clearFilters} sx={{ height: 40 }}>
                 Clear
               </Button>

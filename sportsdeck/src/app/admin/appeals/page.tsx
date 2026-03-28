@@ -142,11 +142,11 @@ export default function AdminAppealsPage() {
         <Table>
           <TableHead sx={{ bgcolor: 'action.hover' }}>
             <TableRow>
-              <TableCell fontWeight="bold">Appeal ID</TableCell>
-              <TableCell fontWeight="bold">User</TableCell>
-              <TableCell fontWeight="bold">Date Submitted</TableCell>
-              <TableCell fontWeight="bold">Status</TableCell>
-              <TableCell fontWeight="bold" align="right">Actions</TableCell>
+              <TableCell sx={{ fontWeight: 'bold' }}>Appeal ID</TableCell>
+              <TableCell sx={{ fontWeight: 'bold' }}>User</TableCell>
+              <TableCell sx={{ fontWeight: 'bold' }}>Date Submitted</TableCell>
+              <TableCell sx={{ fontWeight: 'bold' }}>Status</TableCell>
+              <TableCell sx={{ fontWeight: 'bold' }} align="right">Actions</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>

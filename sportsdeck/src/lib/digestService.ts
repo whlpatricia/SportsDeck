@@ -110,14 +110,14 @@ export class DigestService {
     });
 
     if (!thread) {
-      const tempMainPostId = -((Date.now() % 2000000000) + 1);
       thread = await prisma.$transaction(async (tx) => {
-        await tx.$executeRawUnsafe("PRAGMA defer_foreign_keys = ON");
+        // PostgreSQL: bypass constraints for circular dependency
+        await tx.$executeRawUnsafe("SET session_replication_role = 'replica';");
         
         const createdThread = await tx.discussionThread.create({
           data: {
             authorId: SYSTEM_AUTHOR_ID,
-            mainPostId: tempMainPostId,
+            mainPostId: -(Date.now() % 1000000000), // Unique negative placeholder
             tags: { connect: { id: tag.id } }
           }
         });
@@ -136,10 +136,15 @@ export class DigestService {
         });
 
         // Update the thread with the actual main post ID
-        return await tx.discussionThread.update({
+        const updatedThread = await tx.discussionThread.update({
           where: { id: createdThread.id },
           data: { mainPostId: mainPost.id }
         });
+
+        // Restore normal constraint checking
+        await tx.$executeRawUnsafe("SET session_replication_role = 'origin';");
+
+        return updatedThread;
       });
     }
 
@@ -156,7 +161,7 @@ export class DigestService {
     await prisma.postHistory.create({
       data: {
         title: postTitle,
-        content: digestContent,
+        content: digestContent || "No content generated.",
         postId: post.id
       }
     });

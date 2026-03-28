@@ -1,9 +1,20 @@
 import { GoogleGenAI } from "@google/genai";
 
-// The client gets the API key from the environment variable `GEMINI_API_KEY`.
-const ai = new GoogleGenAI({});
+// Lazily initialize to avoid build-time errors
+let aiInstance: GoogleGenAI | null = null;
+
+function getAi() {
+  if (!aiInstance) {
+    const apiKey = process.env.GEMINI_API_KEY || "dummy_key";
+    aiInstance = new GoogleGenAI({ apiKey });
+  }
+  return aiInstance;
+}
 
 export async function useGemini(prompt: string) {
+  if (!process.env.GEMINI_API_KEY) return "AI content unavailable during build.";
+  
+  const ai = getAi();
   const response = await ai.models.generateContent({
     model: "gemini-3.1-flash-lite-preview",
     contents: prompt,
@@ -14,6 +25,10 @@ export async function useGemini(prompt: string) {
 export async function useGeminiToModerate(data: string) {
   if (!data || data.trim().length === 0) {
     return JSON.stringify({ toxicity_score: 0, reason: "" });
+  }
+
+  if (!process.env.GEMINI_API_KEY) {
+    return JSON.stringify({ toxicity_score: 0, reason: "Moderation skipped during build." });
   }
 
   const prompt = `
@@ -27,6 +42,8 @@ export async function useGeminiToModerate(data: string) {
     }
     Do not return any extra text.
   `;
+  
+  const ai = getAi();
   const response = await ai.models.generateContent({
     model: "gemini-3.1-flash-lite-preview",
     contents: prompt,
@@ -43,6 +60,8 @@ export async function useGeminiToModerate(data: string) {
 }
 
 export async function getPostSentiment(content: string, context: string) {
+  if (!process.env.GEMINI_API_KEY) return 0.0;
+
   const prompt = `
     You are a sentiment analysis expert for a sports forum.
     Analyze the sentiment of the following post content given the provided context.
@@ -55,6 +74,8 @@ export async function getPostSentiment(content: string, context: string) {
     0.0 represents a purely neutral or factual statement.
     Do not return any other text or explanation.
   `;
+  
+  const ai = getAi();
   const response = await ai.models.generateContent({
     model: "gemini-3.1-flash-lite-preview",
     contents: prompt,

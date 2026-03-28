@@ -1,4 +1,4 @@
-import { Prisma } from "../../prisma/generated/client";
+import { Prisma } from "../../prisma/generated";
 import { prisma } from "../../prisma/db";
 
 const DEFAULT_PAGE_SIZE = 10;

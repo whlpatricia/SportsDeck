@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "../../../../../prisma/db";
 import { getAuthUser } from "@/lib/authHelper";
 
-export async function GET(req: Request, { params }: { params: { appealID: string } }) {
+export async function GET(req: Request, { params }: { params: Promise<{ appealID: string }> }) {
     const { user, error } = await getAuthUser(req);
     if (error) {
         const body = await error.json();
@@ -48,7 +48,7 @@ export async function GET(req: Request, { params }: { params: { appealID: string
     }
 }
 
-export async function PATCH(req: Request, { params }: { params: { appealID: string }}) {
+export async function PATCH(req: Request, { params }: { params: Promise<{ appealID: string }>}) {
     const { user, error } = await getAuthUser(req);
     if (error) {
         const body = await error.json();

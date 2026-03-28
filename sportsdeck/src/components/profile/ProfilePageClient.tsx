@@ -120,7 +120,7 @@ function getFavoriteTeamLabel(profile: UserProfilePageData): string {
 }
 
 function getFollowerCount(profile: UserProfilePageData): number {
-  return profile._count?.followedBy ?? 0;
+  return profile._count?.followers ?? 0;
 }
 
 function getFollowingCount(profile: UserProfilePageData): number {
@@ -940,7 +940,8 @@ export default function ProfilePageClient({ userId }: ProfilePageClientProps) {
               ...currentProfile,
               _count: {
                 ...currentProfile._count,
-                followedBy: Math.max(0, (currentProfile._count?.followedBy ?? 0) + (isFollowing ? -1 : 1)),
+                followers: Math.max(0, (currentProfile._count?.followers ?? 0) + (isFollowing ? -1 : 1)), 
+
               },
             };
           });

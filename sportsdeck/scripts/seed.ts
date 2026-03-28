@@ -17,6 +17,9 @@ async function main() {
   });
   console.log(`System user ensured (ID: ${systemUser.id})`);
 
+  // PostgreSQL sequence fix: manually reset the sequence after inserting ID 1
+  await prisma.$executeRawUnsafe("SELECT setval(pg_get_serial_sequence('\"User\"', 'id'), coalesce(max(id), 1)) FROM \"User\";");
+
   // 2. Create Superadmin
   const hashedPassword = await bcrypt.hash("superadminpass", 10);
   const superadmin = await prisma.user.upsert({
@@ -63,20 +66,23 @@ async function main() {
     });
 
     if (!thread) {
-      const tempMainPostId = -((Date.now() % 2000000000) + 1);
       await prisma.$transaction(async (tx) => {
-        await tx.$executeRawUnsafe("PRAGMA defer_foreign_keys = ON");
+        // PostgreSQL trick: 'replica' mode disables all foreign key checks for the current session
+        await tx.$executeRawUnsafe("SET session_replication_role = 'replica';");
 
         const createdThread = await tx.discussionThread.create({
           data: {
             authorId: 1,
-            mainPostId: tempMainPostId,
+            mainPostId: -(Date.now() % 1000000000), // Unique negative placeholder
             tags: { connect: { id: digestTag.id } }
           }
         });
 
         const mainPost = await tx.post.create({
-          data: { authorId: 1, threadId: createdThread.id }
+          data: { 
+            authorId: 1, 
+            threadId: createdThread.id 
+          }
         });
 
         await tx.postHistory.create({
@@ -91,6 +97,9 @@ async function main() {
           where: { id: createdThread.id },
           data: { mainPostId: mainPost.id }
         });
+
+        // Restore normal constraint checking
+        await tx.$executeRawUnsafe("SET session_replication_role = 'origin';");
       });
 
       console.log("Daily Digest Megathread created.");

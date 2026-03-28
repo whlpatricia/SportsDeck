@@ -46,7 +46,7 @@ export async function GET(request: NextRequest) {
       take: 15
     });
 
-    let teamThreads = [];
+    let teamThreads: any[] = [];
     if (me.favoriteTeamId) {
         teamThreads = await prisma.discussionThread.findMany({
             where: {
@@ -73,7 +73,7 @@ export async function GET(request: NextRequest) {
     }
 
     // 2. Right Column Data: Matches
-    let teamMatches = [];
+    let teamMatches: any[] = [];
     if (me.favoriteTeamId) {
       teamMatches = await prisma.match.findMany({
         where: {

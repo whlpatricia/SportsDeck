@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "../../../../../prisma/db";
 import jwt from "jsonwebtoken";
 import { 
@@ -7,7 +7,7 @@ import {
     generateRefreshToken 
 } from "@/lib/authHelper";
 
-export async function POST(req: Request) {
+export async function POST(req: NextRequest) {
     const refreshToken = req.cookies.get('refreshToken')?.value;
 
     if (!refreshToken) {
