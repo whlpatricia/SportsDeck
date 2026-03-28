@@ -14,6 +14,9 @@ import FlagIcon from '@mui/icons-material/Flag';
 import DeleteIcon from '@mui/icons-material/Delete';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import ExpandLessIcon from '@mui/icons-material/ExpandLess';
+import SentimentSatisfiedAltIcon from '@mui/icons-material/SentimentSatisfiedAlt';
+import SentimentVeryDissatisfiedIcon from '@mui/icons-material/SentimentVeryDissatisfied';
+import SentimentNeutralIcon from '@mui/icons-material/SentimentNeutral';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useAuth } from '@/components/AuthProvider';
@@ -28,6 +31,18 @@ const formatDate = (dateString: string) => {
     year: 'numeric', month: 'short', day: 'numeric', 
     hour: '2-digit', minute:'2-digit' 
   });
+};
+
+const renderSentimentIcon = (sentiment: string | null) => {
+  switch (sentiment?.toUpperCase()) {
+    case 'POSITIVE':
+      return <SentimentSatisfiedAltIcon sx={{ color: 'success.main' }} />;
+    case 'NEGATIVE':
+      return <SentimentVeryDissatisfiedIcon sx={{ color: 'error.main' }} />;
+    case 'NEUTRAL':
+    default:
+      return <SentimentNeutralIcon sx={{ color: 'text.secondary' }} />;
+  }
 };
 
 export default function ThreadDetailPage() {
@@ -400,6 +415,38 @@ export default function ThreadDetailPage() {
         )}
 
       </Paper>
+
+      {/* Sentiment Analysis for Match Threads */}
+      {thread.match && (thread.sentimentOverall || thread.sentimentHome || thread.sentimentAway) && (
+        <Paper elevation={1} sx={{ p: 3, mb: 4, borderRadius: 2, bgcolor: 'action.hover' }}>
+          <Typography variant="subtitle2" fontWeight="bold" color="text.secondary" gutterBottom sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+            AI Sentiment Analysis
+          </Typography>
+          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr 1fr' }, gap: 2, mt: 1.5 }}>
+            <Box>
+              <Typography variant="caption" color="text.secondary" display="block">Overall Mood</Typography>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                {renderSentimentIcon(thread.sentimentOverall)}
+                <Typography variant="body2" fontWeight="medium">{thread.sentimentOverall || 'NEUTRAL'}</Typography>
+              </Box>
+            </Box>
+            <Box>
+              <Typography variant="caption" color="text.secondary" display="block">{thread.match.homeTeam.name} Fans</Typography>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                {renderSentimentIcon(thread.sentimentHome)}
+                <Typography variant="body2" fontWeight="medium">{thread.sentimentHome || 'NEUTRAL'}</Typography>
+              </Box>
+            </Box>
+            <Box>
+              <Typography variant="caption" color="text.secondary" display="block">{thread.match.awayTeam.name} Fans</Typography>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                {renderSentimentIcon(thread.sentimentAway)}
+                <Typography variant="body2" fontWeight="medium">{thread.sentimentAway || 'NEUTRAL'}</Typography>
+              </Box>
+            </Box>
+          </Box>
+        </Paper>
+      )}
 
       {/* Main Reply Box */}
       {user && !isDigest && (
