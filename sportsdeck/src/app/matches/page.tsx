@@ -347,6 +347,7 @@ export default function MatchesPage() {
             elevation={0}
             sx={{
               display: 'inline-flex',
+              alignSelf: 'flex-start',
               alignItems: 'center',
               gap: 1.5,
               border: 1,
