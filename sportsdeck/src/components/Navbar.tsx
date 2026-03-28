@@ -46,6 +46,12 @@ export default function Navbar() {
           My Feed
         </Button>
       )}
+      <Button component={Link} href="/matches" color="inherit" onClick={closeMobileMenu}>
+        Matches
+      </Button>
+      <Button component={Link} href="/standings" color="inherit" onClick={closeMobileMenu}>
+        Standings
+      </Button>
       <Button component={Link} href="/threads" color="inherit" onClick={closeMobileMenu}>
         Threads
       </Button>
