@@ -144,6 +144,7 @@ export default function ThreadDetailPage() {
   const polls = mainPost.polls || [];
   const isOwner = user && user.id === mainPost.authorId;
   const isDigest = thread.tags?.some((tag: any) => tag.name.toLowerCase() === 'daily digest');
+  const isClosed = thread.isClosed === true;
 
   const submitMainReply = async () => {
     if (!mainReply.trim()) return;
@@ -310,7 +311,7 @@ export default function ThreadDetailPage() {
             </Box>
           </Box>
           
-          {isOwner && (
+          {isOwner && !isClosed && (
             <Box sx={{ flexShrink: 0 }}>
               <Tooltip title="Edit Post">
                 <IconButton onClick={openEditModal}><EditIcon /></IconButton>
@@ -446,7 +447,7 @@ export default function ThreadDetailPage() {
       ) : (
         <Box>
           {thread.comments?.data?.map((comment: any) => (
-             <CommentNode key={comment.id} comment={comment} onReplySuccess={fetchThread} isDigest={isDigest} />
+             <CommentNode key={comment.id} comment={comment} onReplySuccess={fetchThread} isDigest={isDigest} threadClosed={isClosed} />
           ))}
         </Box>
       )}
