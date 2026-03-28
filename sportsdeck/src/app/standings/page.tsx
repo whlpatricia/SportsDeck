@@ -282,8 +282,6 @@ export default function StandingsPage() {
                   <Box component="tbody">
                     {sorted.map((team, idx) => {
                       const rank = idx + 1;
-                      const isTop = rank <= 4;
-                      const isRelegation = rank > sorted.length - 3;
 
                       return (
                         <Box
@@ -300,39 +298,10 @@ export default function StandingsPage() {
                           {/* Rank */}
                           <Box
                             component="td"
-                            sx={{
-                              px: 2,
-                              py: 1.5,
-                              textAlign: 'center',
-                              position: 'relative',
-                            }}
+                            sx={{ px: 2, py: 1.5, textAlign: 'center' }}
                           >
-                            {/* Colored bar on left edge for top 4 / relegation */}
-                            <Box
-                              sx={{
-                                position: 'absolute',
-                                left: 0,
-                                top: 0,
-                                bottom: 0,
-                                width: 3,
-                                borderRadius: '0 2px 2px 0',
-                                bgcolor: isTop
-                                  ? 'primary.main'
-                                  : isRelegation
-                                  ? 'error.main'
-                                  : 'transparent',
-                              }}
-                            />
                             <Typography
-                              sx={{
-                                fontSize: '0.85rem',
-                                fontWeight: isTop || isRelegation ? 900 : 600,
-                                color: isTop
-                                  ? 'primary.main'
-                                  : isRelegation
-                                  ? 'error.main'
-                                  : 'text.secondary',
-                              }}
+                              sx={{ fontSize: '0.85rem', fontWeight: 600, color: 'text.secondary' }}
                             >
                               {rank}
                             </Typography>
@@ -482,59 +451,46 @@ export default function StandingsPage() {
               <Box
                 sx={{
                   display: 'flex',
-                  gap: 3,
+                  gap: 2,
                   px: 2,
                   py: 1.5,
                   borderTop: 1,
                   borderColor: 'divider',
+                  justifyContent: 'flex-end',
                   flexWrap: 'wrap',
                 }}
               >
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
-                  <Box sx={{ width: 10, height: 10, borderRadius: '50%', bgcolor: 'primary.main' }} />
-                  <Typography variant="caption" color="text.secondary" fontWeight={600}>
-                    Top 4 — Qualification
-                  </Typography>
-                </Box>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
-                  <Box sx={{ width: 10, height: 10, borderRadius: '50%', bgcolor: 'error.main' }} />
-                  <Typography variant="caption" color="text.secondary" fontWeight={600}>
-                    Bottom 3 — Relegation
-                  </Typography>
-                </Box>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, ml: 'auto' }}>
-                  {(['W', 'D', 'L'] as Last10Result[]).map((r) => {
-                    const colors: Record<Last10Result, string> = {
-                      W: '#10b981', D: '#ca8a04', L: '#ef4444',
-                    };
-                    const labels: Record<Last10Result, string> = {
-                      W: 'Win', D: 'Draw', L: 'Loss',
-                    };
-                    return (
-                      <Box key={r} sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                        <Box
-                          sx={{
-                            width: 14,
-                            height: 14,
-                            borderRadius: '50%',
-                            bgcolor: `${colors[r]}22`,
-                            color: colors[r],
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            fontSize: '0.55rem',
-                            fontWeight: 900,
-                          }}
-                        >
-                          {r}
-                        </Box>
-                        <Typography variant="caption" color="text.secondary" fontWeight={600}>
-                          {labels[r]}
-                        </Typography>
+                {(['W', 'D', 'L'] as Last10Result[]).map((r) => {
+                  const colors: Record<Last10Result, string> = {
+                    W: '#10b981', D: '#ca8a04', L: '#ef4444',
+                  };
+                  const labels: Record<Last10Result, string> = {
+                    W: 'Win', D: 'Draw', L: 'Loss',
+                  };
+                  return (
+                    <Box key={r} sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                      <Box
+                        sx={{
+                          width: 14,
+                          height: 14,
+                          borderRadius: '50%',
+                          bgcolor: `${colors[r]}22`,
+                          color: colors[r],
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          fontSize: '0.55rem',
+                          fontWeight: 900,
+                        }}
+                      >
+                        {r}
                       </Box>
-                    );
-                  })}
-                </Box>
+                      <Typography variant="caption" color="text.secondary" fontWeight={600}>
+                        {labels[r]}
+                      </Typography>
+                    </Box>
+                  );
+                })}
               </Box>
             </Paper>
           )}
