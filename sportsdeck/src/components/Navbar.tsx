@@ -41,9 +41,11 @@ export default function Navbar() {
 
   const navLinks = (
     <>
-      <Button component={Link} href="/matches" color="inherit" onClick={closeMobileMenu}>
-        Matches
-      </Button>
+      {user && (
+        <Button component={Link} href="/feed" color="inherit" onClick={closeMobileMenu}>
+          My Feed
+        </Button>
+      )}
       <Button component={Link} href="/threads" color="inherit" onClick={closeMobileMenu}>
         Threads
       </Button>
