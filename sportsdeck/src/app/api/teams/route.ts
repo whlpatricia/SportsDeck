@@ -19,7 +19,11 @@ export async function GET(request: NextRequest) {
     modelName: "Team",
     orderBy: { name: "asc" },
     where: {
-      ...(nameParam && {name: nameParam}),
+      ...(nameParam && {
+        name: {
+          contains: nameParam,
+        },
+      }),
       ...(leagueParam !== null && !Number.isNaN(leagueParam) && {leagueId: leagueParam}),
     },
     // invalid page/pageSize will result in default args

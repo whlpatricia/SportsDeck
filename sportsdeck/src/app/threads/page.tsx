@@ -46,6 +46,34 @@ export default function ThreadsPage() {
   const [createLoading, setCreateLoading] = useState(false);
   const [createError, setCreateError] = useState('');
 
+  const [teamOptions, setTeamOptions] = useState<any[]>([]);
+  const [selectedTeam, setSelectedTeam] = useState<any | null>(null);
+  const [teamSearch, setTeamSearch] = useState('');
+  const [loadingTeams, setLoadingTeams] = useState(false);
+
+  // Fetch Teams for Autocomplete
+  useEffect(() => {
+    if (teamSearch.length < 2) {
+      setTeamOptions([]);
+      return;
+    }
+    const timer = setTimeout(async () => {
+      setLoadingTeams(true);
+      try {
+        const res = await fetch(`/api/teams?name=${encodeURIComponent(teamSearch)}&pageSize=20`);
+        const data = await res.json();
+        if (data.teams && data.teams.data) {
+          setTeamOptions(data.teams.data);
+        }
+      } catch (err) {
+        console.error("Failed to fetch teams", err);
+      } finally {
+        setLoadingTeams(false);
+      }
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [teamSearch]);
+
   // Intersection Observer ref
   const observerRef = useRef<IntersectionObserver | null>(null);
   const lastThreadElementRef = useCallback((node: any) => {
@@ -176,7 +204,8 @@ export default function ThreadsPage() {
         body: JSON.stringify({
           title: title.trim(),
           content: content.trim(),
-          tags: tagStrings
+          tags: tagStrings,
+          teamId: selectedTeam?.id
         })
       });
 
@@ -216,6 +245,7 @@ export default function ThreadsPage() {
     return (
       <Paper 
         elevation={isDigest ? 3 : 1}
+        onClick={() => router.push(isDigest ? "/digests" : `/threads/${thread.id}`)}
         sx={{ 
           p: { xs: 2, sm: 3 }, 
           mb: 2, 
@@ -224,6 +254,7 @@ export default function ThreadsPage() {
           borderColor: isDigest ? 'primary.main' : 'divider',
           bgcolor: isDigest ? 'primary.50' : 'background.paper',
           transition: 'transform 0.2s, box-shadow 0.2s',
+          cursor: 'pointer',
           '&:hover': {
             transform: 'translateY(-2px)',
             boxShadow: 3
@@ -251,7 +282,7 @@ export default function ThreadsPage() {
           </Tooltip>
           
            <Box sx={{ flexGrow: 1, minWidth: 0 }}>
-            <Box component={Link} href={isDigest ? "/digests" : `/threads/${thread.id}`} sx={{ textDecoration: 'none', color: 'inherit' }}>
+            <Box sx={{ textDecoration: 'none', color: 'inherit' }}>
               <Typography variant="h6" fontWeight="bold" gutterBottom sx={{ 
                  color: isDigest ? 'primary.dark' : 'text.primary',
                  '&:hover': { textDecoration: 'underline' },
@@ -349,6 +380,7 @@ export default function ThreadsPage() {
           mb: 3, 
           borderRadius: 2, 
           display: 'flex', 
+          alignItems: 'center',
           gap: 1,
           bgcolor: 'background.paper'
         }}
@@ -360,13 +392,13 @@ export default function ThreadsPage() {
           onChange={(e) => setFilterQuery(e.target.value)}
           onKeyDown={handleKeyPress}
           variant="outlined"
-          size="medium"
+          sx={{ '& .MuiOutlinedInput-root': { height: 56 } }}
         />
         <Button 
           variant="contained" 
           color="primary" 
           onClick={applyFilters}
-          sx={{ px: 4, fontWeight: 'bold' }}
+          sx={{ px: 4, fontWeight: 'bold', height: 56 }}
         >
           Search
         </Button>
@@ -521,6 +553,37 @@ export default function ThreadsPage() {
             variant="outlined"
             value={content}
             onChange={(e) => setContent(e.target.value)}
+            sx={{ mb: 2 }}
+          />
+          <Autocomplete
+            id="team-autocomplete"
+            options={teamOptions}
+            getOptionLabel={(option) => option.name}
+            loading={loadingTeams}
+            value={selectedTeam}
+            onChange={(event, newValue) => {
+              setSelectedTeam(newValue);
+            }}
+            onInputChange={(event, newInputValue) => {
+              setTeamSearch(newInputValue);
+            }}
+            renderInput={(params) => (
+              <TextField
+                {...params}
+                label="Select Team (Optional)"
+                variant="outlined"
+                placeholder="Search for a team..."
+                InputProps={{
+                  ...params.InputProps,
+                  endAdornment: (
+                    <React.Fragment>
+                      {loadingTeams ? <CircularProgress color="inherit" size={20} /> : null}
+                      {params.InputProps.endAdornment}
+                    </React.Fragment>
+                  ),
+                }}
+              />
+            )}
             sx={{ mb: 2 }}
           />
           <Autocomplete
