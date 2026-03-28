@@ -24,7 +24,12 @@ export async function GET(
             },
             include: {
                 team: true,
-                match: { select: { status: true } },
+                match: { 
+                  include: {
+                    homeTeam: { select: { name: true } },
+                    awayTeam: { select: { name: true } },
+                  }
+                },
                 tags: true,
                 mainPost: {
                     include: {
@@ -112,6 +117,10 @@ export async function GET(
           comments: posts,
           tags: thread.tags,
           isClosed,
+          match: thread.match,
+          sentimentOverall: thread.sentimentOverall,
+          sentimentHome: thread.sentimentHome,
+          sentimentAway: thread.sentimentAway,
          });
 
     } catch {

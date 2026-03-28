@@ -34,6 +34,32 @@ export async function POST(req: Request) {
         let validation = await checkPost(body.postId, false);
         if (validation.error) return validation.error;
 
+        // 1. Duplicate Check: Prevent reporting the same post multiple times
+        const existingReport = await prisma.report.findFirst({
+            where: {
+                postId: body.postId,
+                reporterId: userId,
+                status: "pending"
+            }
+        });
+
+        if (existingReport) {
+            return NextResponse.json({ error: "You have already reported this content. It is under review." }, { status: 409 });
+        }
+
+        // 2. Rate Limiting: Max 5 reports per 10 minutes
+        const tenMinutesAgo = new Date(Date.now() - 10 * 60 * 1000);
+        const recentReportCount = await prisma.report.count({
+            where: {
+                reporterId: userId,
+                createdAt: { gte: tenMinutesAgo }
+            }
+        });
+
+        if (recentReportCount >= 5) {
+            return NextResponse.json({ error: "Too many reports. Please try again later." }, { status: 429 });
+        }
+
         // Fetch post with history for latest content
         const post = await prisma.post.findUnique({
             where: { id: body.postId },
