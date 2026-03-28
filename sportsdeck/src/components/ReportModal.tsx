@@ -5,6 +5,7 @@ import {
   Dialog, DialogTitle, DialogContent, DialogActions, 
   Button, TextField, Typography, Alert, CircularProgress 
 } from '@mui/material';
+import { useAuth } from '@/components/AuthProvider';
 
 interface ReportModalProps {
   postId: number;
@@ -13,22 +14,23 @@ interface ReportModalProps {
 }
 
 export default function ReportModal({ postId, open, onClose }: ReportModalProps) {
+  const { authFetch } = useAuth();
   const [reason, setReason] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState(false);
+  const [successMessage, setSuccessMessage] = useState('');
 
   const handleSubmit = async () => {
     if (!reason.trim()) return;
-    
+
     setSubmitting(true);
     setError('');
     try {
-      const res = await fetch('/api/reports', {
+      const res = await authFetch('/api/reports', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${localStorage.getItem('token')}`
         },
         body: JSON.stringify({ postId, reason })
       });
@@ -37,9 +39,17 @@ export default function ReportModal({ postId, open, onClose }: ReportModalProps)
 
       if (res.ok) {
         setSuccess(true);
+        setSuccessMessage('Report submitted successfully. Thank you for helping keep our community safe.');
         setTimeout(() => {
           handleClose();
         }, 2000);
+      } else if (res.status === 409) {
+        // Already reported
+        setSuccess(true);
+        setSuccessMessage(data.error || 'You have already reported this content.');
+        setTimeout(() => {
+          handleClose();
+        }, 3000);
       } else {
         setError(data.error || 'Failed to submit report');
       }
@@ -55,6 +65,7 @@ export default function ReportModal({ postId, open, onClose }: ReportModalProps)
     setReason('');
     setError('');
     setSuccess(false);
+    setSuccessMessage('');
     onClose();
   };
 
@@ -63,7 +74,7 @@ export default function ReportModal({ postId, open, onClose }: ReportModalProps)
       <DialogTitle>Report Content</DialogTitle>
       <DialogContent dividers>
         {success ? (
-          <Alert severity="success">Report submitted successfully. Thank you for helping keep our community safe.</Alert>
+          <Alert severity="success">{successMessage}</Alert>
         ) : (
           <>
             <Typography variant="body2" color="text.secondary" gutterBottom>
