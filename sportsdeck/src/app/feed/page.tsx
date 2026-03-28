@@ -210,7 +210,18 @@ function FeedItem({ item }: { item: any }) {
             {content}
           </Typography>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-            <Chip icon={<ChatBubbleOutlineIcon />} label={item._count?.comments ?? item._count?.posts ?? 0} size="small" variant="outlined" />
+            <Chip 
+              icon={<ChatBubbleOutlineIcon />} 
+              label={item._count?.comments ?? item._count?.posts ?? 0} 
+              size="small" 
+              variant="outlined" 
+              sx={{ 
+                pl: 0.5,
+                '& .MuiChip-icon': { 
+                  ml: 1 
+                } 
+              }}
+            />
             <Chip label={isPost ? 'Post' : 'Thread'} size="small" color={isPost ? 'secondary' : 'primary'} sx={{ fontWeight: 'bold' }} />
           </Box>
         </Grid>
