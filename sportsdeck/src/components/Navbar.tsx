@@ -39,37 +39,54 @@ export default function Navbar() {
 
   const closeMobileMenu = () => setMobileOpen(false);
 
-  const navLinks = (
-    <>
-      {user && (
-        <Button component={Link} href="/feed" color="inherit" onClick={closeMobileMenu}>
-          My Feed
+  const desktopBtnSx = {};
+  const mobileBtnSx = { justifyContent: 'flex-start', py: 1, px: 1.5 };
+
+  const navLinks = (isMobile: boolean) => {
+    const sx = isMobile ? mobileBtnSx : desktopBtnSx;
+    return (
+      <>
+        {user && (
+          <Button fullWidth={isMobile} component={Link} href="/feed" color="inherit" onClick={closeMobileMenu} sx={sx}>
+            My Feed
+          </Button>
+        )}
+        <Button fullWidth={isMobile} component={Link} href="/matches" color="inherit" onClick={closeMobileMenu} sx={sx}>
+          Matches
         </Button>
-      )}
-      <Button component={Link} href="/matches" color="inherit" onClick={closeMobileMenu}>
-        Matches
+        <Button fullWidth={isMobile} component={Link} href="/standings" color="inherit" onClick={closeMobileMenu} sx={sx}>
+          Standings
+        </Button>
+        <Button fullWidth={isMobile} component={Link} href="/threads" color="inherit" onClick={closeMobileMenu} sx={sx}>
+          Threads
+        </Button>
+        <Button fullWidth={isMobile} component={Link} href="/digests" color="inherit" onClick={closeMobileMenu} sx={sx}>
+          Digests
+        </Button>
+        {isMobile && user?.role === 'admin' && (
+          <>
+            <Button fullWidth component={Link} href="/admin/reports" color="error" onClick={closeMobileMenu} sx={{ ...mobileBtnSx, fontWeight: 'bold' }}>
+              Admin Reports
+            </Button>
+            <Button fullWidth component={Link} href="/admin/appeals" color="error" onClick={closeMobileMenu} sx={{ ...mobileBtnSx, fontWeight: 'bold' }}>
+              Admin Appeals
+            </Button>
+          </>
+        )}
+      </>
+    );
+  };
+
+  const adminLinks = user?.role === 'admin' ? (
+    <>
+      <Button component={Link} href="/admin/reports" color="error" onClick={closeMobileMenu} sx={{ fontWeight: 'bold' }}>
+        Admin Reports
       </Button>
-      <Button component={Link} href="/standings" color="inherit" onClick={closeMobileMenu}>
-        Standings
+      <Button component={Link} href="/admin/appeals" color="error" onClick={closeMobileMenu} sx={{ fontWeight: 'bold' }}>
+        Admin Appeals
       </Button>
-      <Button component={Link} href="/threads" color="inherit" onClick={closeMobileMenu}>
-        Threads
-      </Button>
-      <Button component={Link} href="/digests" color="inherit" onClick={closeMobileMenu}>
-        Digests
-      </Button>
-      {user?.role === 'admin' && (
-        <>
-          <Button component={Link} href="/admin/reports" color="error" onClick={closeMobileMenu} sx={{ fontWeight: 'bold' }}>
-            Admin Reports
-          </Button>
-          <Button component={Link} href="/admin/appeals" color="error" onClick={closeMobileMenu} sx={{ fontWeight: 'bold' }}>
-            Admin Appeals
-          </Button>
-        </>
-      )}
     </>
-  );
+  ) : null;
 
   const authLinks = !loading ? (
     user ? (
@@ -101,6 +118,31 @@ export default function Navbar() {
     )
   ) : null;
 
+  const drawerBtnSx = { justifyContent: 'flex-start', py: 1, px: 1.5 };
+
+  const mobileProfileLink = !loading && user ? (
+    <Button fullWidth component={Link} href={`/user/${user.id}/profile`} color="inherit" onClick={closeMobileMenu} sx={drawerBtnSx}>
+      My Profile
+    </Button>
+  ) : null;
+
+  const mobileGuestLinks = !loading && !user ? (
+    <>
+      <Button fullWidth component={Link} href="/login" color="inherit" onClick={closeMobileMenu} sx={drawerBtnSx}>
+        Login
+      </Button>
+      <Button fullWidth component={Link} href="/signup" variant="contained" color="primary" onClick={closeMobileMenu}>
+        Sign Up
+      </Button>
+    </>
+  ) : null;
+
+  const mobileLogout = !loading && user ? (
+    <Button fullWidth color="inherit" onClick={handleLogout} startIcon={<LogoutIcon />} sx={drawerBtnSx}>
+      Logout
+    </Button>
+  ) : null;
+
   return (
     <AppBar position="sticky" elevation={0} sx={{ borderBottom: 1, borderColor: 'divider', bgcolor: 'background.paper', color: 'text.primary' }}>
       {user?.isBanned && (
@@ -113,29 +155,27 @@ export default function Navbar() {
           </Typography>
         </Box>
       )}
-      <Toolbar sx={{ justifyContent: 'space-between', gap: 1, minHeight: { xs: 64, sm: 72 } }}>
-        <Box component={Link} href="/" sx={{ display: 'flex', alignItems: 'center', textDecoration: 'none', color: 'inherit', minWidth: 0 }}>
+      <Toolbar sx={{ gap: 1, minHeight: { xs: 64, sm: 72 } }}>
+        <Box component={Link} href="/" sx={{ display: 'flex', alignItems: 'center', textDecoration: 'none', color: 'inherit', minWidth: 0, flexShrink: 0 }}>
           <SportsSoccerIcon sx={{ mr: 1, color: 'primary.main' }} />
           <Typography variant="h6" fontWeight="bold" sx={{ fontSize: { xs: '1rem', sm: '1.25rem' } }}>
             SportsDeck
           </Typography>
         </Box>
 
-        <Box sx={{ display: { xs: 'none', md: 'flex' }, alignItems: 'center', gap: 2 }}>
-          {navLinks}
-          <Box sx={{ display: 'flex', alignItems: 'center' }}>
+        <Box sx={{ display: { xs: 'none', md: 'flex' }, alignItems: 'center', gap: 0.5, flex: 1 }}>
+          {navLinks(false)}
+        </Box>
+
+        <Box sx={{ display: { xs: 'none', md: 'flex' }, alignItems: 'center', gap: 2, flexShrink: 0 }}>
+          {adminLinks}
+          <IconButton color="inherit" onClick={toggleColorMode} aria-label="Toggle color mode">
             {mode === 'light' ? <LightModeIcon fontSize="small" /> : <DarkModeIcon fontSize="small" />}
-            <Switch
-              size="small"
-              checked={mode === 'dark'}
-              onChange={toggleColorMode}
-              color="primary"
-            />
-          </Box>
+          </IconButton>
           {authLinks}
         </Box>
 
-        <Box sx={{ display: { xs: 'flex', md: 'none' }, alignItems: 'center', gap: 0.5 }}>
+        <Box sx={{ display: { xs: 'flex', md: 'none' }, alignItems: 'center', gap: 0.5, ml: 'auto' }}>
           <IconButton color="inherit" onClick={toggleColorMode} aria-label="Toggle color mode">
             {mode === 'light' ? <LightModeIcon fontSize="small" /> : <DarkModeIcon fontSize="small" />}
           </IconButton>
@@ -146,21 +186,21 @@ export default function Navbar() {
       </Toolbar>
 
       <Drawer anchor="right" open={mobileOpen} onClose={closeMobileMenu}>
-        <Stack spacing={1.5} sx={{ width: 280, p: 2.5 }}>
-          <Box component={Link} href="/" onClick={closeMobileMenu} sx={{ display: 'flex', alignItems: 'center', textDecoration: 'none', color: 'inherit', mb: 1 }}>
+        <Stack sx={{ width: 280, p: 2.5 }}>
+          <Box component={Link} href="/" onClick={closeMobileMenu} sx={{ display: 'flex', alignItems: 'center', textDecoration: 'none', color: 'inherit', mb: 1.5 }}>
             <SportsSoccerIcon sx={{ mr: 1, color: 'primary.main' }} />
             <Typography variant="h6" fontWeight={700}>
               SportsDeck
             </Typography>
           </Box>
-          {navLinks}
-          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', px: 1, pt: 1 }}>
-            <Typography variant="body2" color="text.secondary">
-              Theme
-            </Typography>
+          {navLinks(true)}
+          {mobileProfileLink}
+          {mobileGuestLinks}
+          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', px: 1.5, py: 1, mt: 0.5 }}>
+            <Typography variant="body2">Dark Mode</Typography>
             <Switch size="small" checked={mode === 'dark'} onChange={toggleColorMode} color="primary" />
           </Box>
-          {authLinks}
+          {mobileLogout}
         </Stack>
       </Drawer>
     </AppBar>
