@@ -37,7 +37,6 @@ import type {
 
 interface ActivityResponse {
   userId: number;
-  days: number;
   from: string;
   to: string;
   activity: ProfileActivityPoint[];
@@ -328,7 +327,7 @@ function ProfileSidebar({
 }: {
   profile: UserProfilePageData;
   isOwnProfile: boolean;
-  isFollowing: boolean;
+  isFollowing: boolean | null;
   onFollowToggle: () => void;
   followPending: boolean;
   activity: ProfileActivityPoint[];
@@ -468,7 +467,7 @@ function ProfileSidebar({
                   Edit profile
                 </Button>
               )
-            ) : (
+            ) : isFollowing !== null ? (
               <Button
                 variant={isFollowing ? 'outlined' : 'contained'}
                 color={isFollowing && isFollowHovered ? 'error' : 'primary'}
@@ -479,7 +478,7 @@ function ProfileSidebar({
               >
                 {followPending ? 'Updating...' : followLabel}
               </Button>
-            )}
+            ) : null}
 
             <ActivityCard points={activity} loading={activityLoading} error={activityError} />
           </Stack>
@@ -559,7 +558,7 @@ export default function ProfilePageClient({ userId }: ProfilePageClientProps) {
   const [error, setError] = useState<string | null>(null);
   const [activityError, setActivityError] = useState<string | null>(null);
   const [followPending, setFollowPending] = useState(false);
-  const [isFollowing, setIsFollowing] = useState(false);
+  const [isFollowing, setIsFollowing] = useState<boolean | null>(null);
   const [isEditing, setIsEditing] = useState(false);
   const [savePending, setSavePending] = useState(false);
   const [draftUsername, setDraftUsername] = useState('');
@@ -650,7 +649,7 @@ export default function ProfilePageClient({ userId }: ProfilePageClientProps) {
       setActivityLoading(true);
       setActivityError(null);
 
-      const response = await authFetch(`/api/user/${userId}/activity?days=30`, {
+      const response = await authFetch(`/api/user/${userId}/activity`, {
         cache: 'no-store',
       });
 

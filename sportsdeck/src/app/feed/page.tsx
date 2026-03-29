@@ -128,9 +128,9 @@ export default function FeedPage() {
 
         {/* === Right Column: Dashboard === */}
         <Box sx={{ width: { xs: '100%', md: '33.33%' }, display: 'flex', flexDirection: 'column', gap: 3, minWidth: 0, order: { xs: 1, md: 2 } }}>
-          {team && <FavoriteTeamCard team={team} />}
+          {team ? <FavoriteTeamCard team={team} /> : <NoFavoriteTeamCard />}
           {matches && matches.length > 0 && <MatchScoresCard matches={matches} />}
-          {interactions && interactions.length > 0 && <InteractionsCard interactions={interactions} />}
+          <InteractionsCard interactions={interactions ?? []} />
         </Box>
       </Box>
     </Container>
@@ -247,14 +247,39 @@ const WelcomeCard = () => (
   </Paper>
 );
 
+const NoFavoriteTeamCard = () => {
+  const theme = useTheme();
+  return (
+    <Paper elevation={0} sx={{ p: 3, borderRadius: 3, bgcolor: theme.palette.mode === 'dark' ? 'rgba(16, 185, 129, 0.1)' : '#f0fdfa', border: 1, borderColor: 'primary.main' }}>
+      <Typography variant="overline" color="primary.dark" fontWeight="bold">Favorite Team</Typography>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, my: 1.5 }}>
+        <Avatar sx={{ width: 56, height: 56, bgcolor: 'primary.main', color: 'primary.contrastText' }}>
+          <SportsSoccerIcon />
+        </Avatar>
+        <Box>
+          <Typography variant="body2" fontWeight="bold">No team selected</Typography>
+          <Typography variant="caption" color="text.secondary">Pick a team to see their threads and recent scores.</Typography>
+        </Box>
+      </Box>
+      <Button variant="outlined" color="primary" size="small" component={Link} href="/threads">Browse Teams</Button>
+    </Paper>
+  );
+};
+
 const InteractionsCard = ({ interactions }: { interactions: any[] }) => (
   <Paper elevation={0} sx={{ p: 2, borderRadius: 3, border: 1, borderColor: 'divider', bgcolor: 'background.paper' }}>
     <Typography variant="h6" fontWeight="bold" sx={{ p: 1, mb: 1 }}>New Replies</Typography>
-    <Stack spacing={2}>
-      {interactions.map((interaction: any) => (
-        <InteractionItem key={interaction.id} interaction={interaction} />
-      ))}
-    </Stack>
+    {interactions.length > 0 ? (
+      <Stack spacing={2}>
+        {interactions.map((interaction: any) => (
+          <InteractionItem key={interaction.id} interaction={interaction} />
+        ))}
+      </Stack>
+    ) : (
+      <Box sx={{ px: 1, pb: 1 }}>
+        <Typography variant="body2" color="text.secondary">No replies yet. Start a discussion!</Typography>
+      </Box>
+    )}
   </Paper>
 );
 
