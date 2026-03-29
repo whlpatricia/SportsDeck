@@ -59,6 +59,13 @@ export default function PostDetailPage() {
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
+  // Poll State
+  const [pollModalOpen, setPollModalOpen] = useState(false);
+  const [pollQuestion, setPollQuestion] = useState('');
+  const [pollDeadline, setPollDeadline] = useState('');
+  const [pollOptions, setPollOptions] = useState<string[]>(['', '']);
+  const [submittingPoll, setSubmittingPoll] = useState(false);
+
   const handleTranslate = async () => {
     if (isTranslated) {
       setIsTranslated(false);
@@ -216,6 +223,50 @@ export default function PostDetailPage() {
     }
   };
 
+  const handlePollSubmit = async () => {
+    const validOptions = pollOptions.filter(o => o.trim() !== '');
+    if (!pollQuestion.trim() || !pollDeadline || validOptions.length < 2) return;
+    
+    setSubmittingPoll(true);
+    try {
+      const res = await fetch(`/api/posts/${post.id}/polls`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${localStorage.getItem('token')}`
+        },
+        body: JSON.stringify({ 
+          question: pollQuestion, 
+          deadline: new Date(pollDeadline).toISOString(),
+          options: validOptions
+        })
+      });
+      if (res.ok) {
+        setPollModalOpen(false);
+        setPollQuestion('');
+        setPollDeadline('');
+        setPollOptions(['', '']);
+        fetchPostAndReplies();
+      }
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setSubmittingPoll(false);
+    }
+  };
+
+  const addPollOption = () => {
+    if (pollOptions.length < 15) {
+      setPollOptions([...pollOptions, '']);
+    }
+  };
+
+  const updatePollOption = (index: number, value: string) => {
+    const newOptions = [...pollOptions];
+    newOptions[index] = value;
+    setPollOptions(newOptions);
+  };
+
   return (
     <Container maxWidth="md" sx={{ py: { xs: 2.5, sm: 4 }, px: { xs: 2, sm: 3 } }}>
       <Button 
@@ -266,6 +317,9 @@ export default function PostDetailPage() {
             <Box sx={{ flexShrink: 0 }}>
               <Tooltip title="Edit Comment">
                 <IconButton onClick={openEditModal}><EditIcon /></IconButton>
+              </Tooltip>
+              <Tooltip title="Add Poll">
+                <IconButton onClick={() => setPollModalOpen(true)}><PollIcon /></IconButton>
               </Tooltip>
               <Tooltip title="Delete Comment">
                 <IconButton onClick={() => setDeleteConfirmOpen(true)} color="error">
@@ -430,6 +484,38 @@ export default function PostDetailPage() {
           <Button onClick={() => setDeleteConfirmOpen(false)} disabled={deleting}>Cancel</Button>
           <Button onClick={handleDelete} color="error" variant="contained" disabled={deleting}>
             {deleting ? <CircularProgress size={24} color="inherit" /> : 'Delete'}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Add Poll Modal */}
+      <Dialog open={pollModalOpen} onClose={() => setPollModalOpen(false)} fullWidth maxWidth="sm">
+        <DialogTitle>Create a Poll</DialogTitle>
+        <DialogContent dividers>
+          <TextField 
+            label="Question" fullWidth variant="outlined" sx={{ mb: 2, mt: 1 }}
+            value={pollQuestion} onChange={e => setPollQuestion(e.target.value)}
+          />
+          <TextField 
+            label="Deadline" type="datetime-local" fullWidth variant="outlined" sx={{ mb: 3 }}
+            InputLabelProps={{ shrink: true }}
+            value={pollDeadline} onChange={e => setPollDeadline(e.target.value)}
+          />
+          <Typography variant="subtitle2" sx={{ mb: 1 }}>Options</Typography>
+          {pollOptions.map((opt, idx) => (
+            <TextField 
+              key={idx} label={`Option ${idx + 1}`} size="small" fullWidth variant="outlined" sx={{ mb: 1 }}
+              value={opt} onChange={e => updatePollOption(idx, e.target.value)}
+            />
+          ))}
+          {pollOptions.length < 15 && (
+            <Button size="small" onClick={addPollOption} sx={{ mt: 1 }}>+ Add Option</Button>
+          )}
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setPollModalOpen(false)}>Cancel</Button>
+          <Button variant="contained" onClick={handlePollSubmit} disabled={submittingPoll || !pollQuestion.trim() || !pollDeadline || pollOptions.filter(o => o.trim()).length < 2}>
+            Create Poll
           </Button>
         </DialogActions>
       </Dialog>
