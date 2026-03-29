@@ -339,7 +339,7 @@ export default function UserConnectionListPageClient({
                       }}
                     >
                       <ListItemAvatar>
-                        <Avatar src={getAvatarSrc(entry.avatar)}>
+                        <Avatar src={getAvatarSrc(entry.avatar)} sx={{ bgcolor: 'primary.main', color: 'primary.contrastText', fontWeight: 700 }}>
                           {buildInitials(entry.username)}
                         </Avatar>
                       </ListItemAvatar>

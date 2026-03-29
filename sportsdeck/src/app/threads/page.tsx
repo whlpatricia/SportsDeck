@@ -244,20 +244,20 @@ export default function ThreadsPage() {
     
     return (
       <Paper 
-        elevation={isDigest ? 3 : 1}
+        elevation={0}
         onClick={() => router.push(isDigest ? "/digests" : `/threads/${thread.id}`)}
         sx={{ 
           p: { xs: 2, sm: 3 }, 
           mb: 2, 
-          borderRadius: 2,
+          borderRadius: 3,
           border: isDigest ? 2 : 1,
           borderColor: isDigest ? 'primary.main' : 'divider',
-          bgcolor: isDigest ? 'primary.50' : 'background.paper',
-          transition: 'transform 0.2s, box-shadow 0.2s',
+          bgcolor: 'background.paper',
+          transition: 'border-color 0.2s ease, transform 0.2s ease',
           cursor: 'pointer',
           '&:hover': {
             transform: 'translateY(-2px)',
-            boxShadow: 3
+            borderColor: isDigest ? 'primary.dark' : 'primary.main',
           }
         }}
       >
@@ -268,8 +268,12 @@ export default function ThreadsPage() {
                alt={thread.author?.username}
                sx={{ 
                  width: 40, 
-                 height: 40, 
-                 border: isDigest ? '2px solid primary.main' : 'none',
+                 height: 40,
+                 bgcolor: 'primary.main',
+                 color: 'primary.contrastText',
+                 fontWeight: 700,
+                 border: isDigest ? '2px solid' : 'none',
+                 borderColor: 'primary.main',
                  cursor: 'pointer'
                }}
                onClick={(e) => {
@@ -277,7 +281,7 @@ export default function ThreadsPage() {
                  router.push(`/user/${thread.authorId}/profile`);
                }}
              >
-               {thread.author?.username?.charAt(0).toUpperCase()}
+               {(thread.author?.username?.charAt(0) ?? '?').toUpperCase()}
              </Avatar>
           </Tooltip>
           
@@ -326,7 +330,7 @@ export default function ThreadsPage() {
                  By {thread.author?.username}
               </Typography>
               
-              {thread.tags?.map((tag: any) => (
+              {thread.tags?.filter((tag: any) => !(thread.match && tag.name.toLowerCase() === 'match')).map((tag: any) => (
                 <Chip 
                   key={tag.id} 
                   label={tag.name} 
@@ -365,20 +369,23 @@ export default function ThreadsPage() {
   );
 
   return (
-      <Container maxWidth="md" sx={{ py: { xs: 2.5, sm: 4 }, px: { xs: 2, sm: 3 }, position: 'relative' }}>
+    <Box component="main" sx={{ minHeight: 'calc(100vh - 64px)', bgcolor: 'background.default' }}>
+      <Container maxWidth="md" sx={{ py: { xs: 2.5, md: 4 }, px: { xs: 2, md: 3 }, position: 'relative' }}>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
-        <Typography variant="h4" fontWeight="bold">
+        <Typography variant="h2" fontWeight={900} sx={{ fontSize: { xs: '2.3rem', md: '3.2rem' }, letterSpacing: '-0.04em' }}>
           Discussions
         </Typography>
       </Box>
 
       {/* Main Search Bar */}
       <Paper 
-        elevation={2} 
+        elevation={0} 
         sx={{ 
           p: 2, 
           mb: 3, 
-          borderRadius: 2, 
+          border: 1,
+          borderColor: 'divider',
+          borderRadius: 3, 
           display: 'flex', 
           alignItems: 'center',
           gap: 1,
@@ -405,7 +412,7 @@ export default function ThreadsPage() {
       </Paper>
 
       {/* Filter Accordion */}
-      <Accordion sx={{ mb: 4, borderRadius: 2, '&:before': { display: 'none' } }} elevation={1}>
+      <Accordion sx={{ mb: 4, borderRadius: 3, '&:before': { display: 'none' }, border: 1, borderColor: 'divider' }} elevation={0}>
         <AccordionSummary expandIcon={<ExpandMoreIcon />}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
             <FilterListIcon color="primary" />
@@ -621,5 +628,6 @@ export default function ThreadsPage() {
         </DialogActions>
       </Dialog>
     </Container>
+    </Box>
   );
 }

@@ -499,7 +499,7 @@ export default function Home() {
             borderRadius: '50%',
             border: dark ? '2px solid rgba(16,185,129,0.12)' : '2px solid rgba(16,185,129,0.25)',
             pointerEvents: 'none',
-            display: { xs: 'none', sm: 'block' },
+            display: { xs: 'none', sm: 'block', md: 'none' },
           }}
         />
         <Box
@@ -513,19 +513,27 @@ export default function Home() {
             borderRadius: '50%',
             border: dark ? '1px solid rgba(16,185,129,0.06)' : '1px solid rgba(16,185,129,0.15)',
             pointerEvents: 'none',
-            display: { xs: 'none', sm: 'block' },
+            display: { xs: 'none', sm: 'block', md: 'none' },
           }}
         />
 
         <Container maxWidth="lg" sx={{ position: 'relative' }}>
-          <Stack spacing={4} sx={{ maxWidth: 640 }}>
+          <Box
+            sx={{
+              display: 'grid',
+              gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' },
+              gap: { xs: 5, md: 6 },
+              alignItems: 'center',
+            }}
+          >
+          <Stack spacing={4}>
             <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 1.25 }}>
               <Box
                 sx={{
                   width: 8,
                   height: 8,
                   borderRadius: '50%',
-                  bgcolor: '#10b981',
+                  bgcolor: 'primary.main',
                   boxShadow: '0 0 0 3px rgba(16,185,129,0.25)',
                   animation: 'pulse 2s cubic-bezier(0.4,0,0.6,1) infinite',
                   '@keyframes pulse': {
@@ -539,7 +547,7 @@ export default function Home() {
                   fontSize: '0.75rem',
                   fontWeight: 800,
                   letterSpacing: '0.12em',
-                  color: '#10b981',
+                  color: 'primary.main',
                   textTransform: 'uppercase',
                 }}
               >
@@ -593,14 +601,13 @@ export default function Home() {
                       component={Link}
                       href="/standings"
                       variant="contained"
+                      color="primary"
                       size="large"
                       sx={{
                         px: 3.5,
                         py: 1.4,
                         fontSize: '1rem',
                         fontWeight: 800,
-                        bgcolor: '#10b981',
-                        '&:hover': { bgcolor: '#059669' },
                         borderRadius: 2,
                       }}
                     >
@@ -634,14 +641,13 @@ export default function Home() {
                       component={Link}
                       href="/signup"
                       variant="contained"
+                      color="primary"
                       size="large"
                       sx={{
                         px: 3.5,
                         py: 1.4,
                         fontSize: '1rem',
                         fontWeight: 800,
-                        bgcolor: '#10b981',
-                        '&:hover': { bgcolor: '#059669' },
                         borderRadius: 2,
                       }}
                     >
@@ -704,6 +710,44 @@ export default function Home() {
               ))}
             </Stack>
           </Stack>
+
+          {/* YouTube video embed */}
+          <Box
+            sx={{
+              display: { xs: 'none', md: 'flex' },
+              justifyContent: 'center',
+              alignItems: 'center',
+            }}
+          >
+            <Box
+              sx={{
+                width: '100%',
+                borderRadius: 3,
+                overflow: 'hidden',
+                boxShadow: dark
+                  ? '0 8px 40px rgba(0,0,0,0.5)'
+                  : '0 8px 40px rgba(0,0,0,0.15)',
+                border: 1,
+                borderColor: dark ? 'rgba(255,255,255,0.08)' : 'divider',
+                aspectRatio: '16 / 9',
+              }}
+            >
+              <Box
+                component="iframe"
+                src="https://www.youtube.com/embed/3U169AYJY38"
+                title="SportsDeck highlight video"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+                sx={{
+                  width: '100%',
+                  height: '100%',
+                  border: 'none',
+                  display: 'block',
+                }}
+              />
+            </Box>
+          </Box>
+          </Box>
         </Container>
       </Box>
 

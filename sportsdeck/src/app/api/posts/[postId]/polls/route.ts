@@ -116,11 +116,9 @@ export async function PATCH(
 
   try {
     const poll = await prisma.poll.findFirst({
-      where: { postId: pId },
+      where: { postId: pId, isDeleted: false },
+      orderBy: { createdAt: "desc" },
       include: {
-        _count: {
-          select: { votes: true }
-        },
         post: {
           select: {
             thread: {
@@ -149,7 +147,11 @@ export async function PATCH(
     }
 
     // Business rule: Cannot edit if votes exist
-    if (poll._count.votes > 0) {
+    const voteCount = await prisma.vote.count({
+      where: { pollId: poll.id }
+    });
+    
+    if (voteCount > 0) {
       return NextResponse.json({ error: "Cannot edit a poll that already has votes" }, { status: 400 });
     }
 
@@ -220,7 +222,8 @@ export async function DELETE(
 
   try {
     const poll = await prisma.poll.findFirst({
-      where: { postId: pId, isDeleted: false }
+      where: { postId: pId, isDeleted: false },
+      orderBy: { createdAt: "desc" }
     });
 
     if (!poll) {
@@ -230,6 +233,15 @@ export async function DELETE(
     // Authorization check: Admin or the original author
     if (!isAdmin && poll.authorId !== currentUserId) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
+
+    // Business rule: Cannot delete if votes exist (as per user requirement)
+    const voteCount = await prisma.vote.count({
+      where: { pollId: poll.id }
+    });
+
+    if (voteCount > 0) {
+      return NextResponse.json({ error: "Cannot delete a poll that already has votes" }, { status: 400 });
     }
 
     await prisma.poll.update({

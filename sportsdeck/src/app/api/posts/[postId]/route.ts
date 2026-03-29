@@ -1,6 +1,6 @@
 import { prisma } from "../../../../../prisma/db";
 import { NextRequest, NextResponse } from "next/server";
-import { getAuthUser } from "@/lib/authHelper";
+import { getAuthUser, getOptionalAuthUser, buildPostVisibilityWhere, sanitizePost } from "@/lib/authHelper";
 import { checkString } from "@/lib/checkType";
 import { createPost } from "@/lib/prismaUtil";
 import { useGeminiToModerate, getPostSentiment } from "@/lib/GeminiUtils";
@@ -96,12 +96,13 @@ export async function GET(
         return NextResponse.json({ error: "Invalid post id" }, { status: 400 });
     }
 
+    const { user: requestingUser } = await getOptionalAuthUser(_request);
+
     try {
         const post = await prisma.post.findUnique({
             where: { 
               id: postId,
-              isDeleted: false,
-              isHidden: false,
+              ...buildPostVisibilityWhere(requestingUser),
             },
             include: {
                 author: {
@@ -134,7 +135,7 @@ export async function GET(
             return NextResponse.json({ error: "post not found" }, { status: 404 });
         }
 
-        return NextResponse.json({ post });
+        return NextResponse.json({ post: sanitizePost(post, requestingUser) });
 
     } catch {
         return NextResponse.json({ error: "Internal server error" }, { status: 500 });
@@ -182,7 +183,7 @@ export async function POST(
       return NextResponse.json({ error: "Post not found" }, { status: 404 });
     }
 
-    if (parent.isHidden || parent.isDeleted) {
+    if (parent.isHidden || parent.isDeleted || parent.isModerated) {
       return NextResponse.json({ error: "Post should not be accessible" }, { status: 400 });
     }
 
@@ -236,7 +237,7 @@ export async function POST(
     });
 
     
-    return NextResponse.json(comment, { status: 201 });
+    return NextResponse.json(sanitizePost(comment, decodedToken), { status: 201 });
   } catch (error) {
     console.error("Create post error:", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
@@ -389,7 +390,7 @@ export async function PATCH(
       });
     });
 
-    return NextResponse.json(updatedPost);
+    return NextResponse.json(sanitizePost(updatedPost, decodedToken));
   } catch (error) {
     console.error("Edit post error:", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });

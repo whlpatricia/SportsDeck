@@ -48,7 +48,7 @@ const renderSentimentIcon = (sentiment: string | null) => {
 export default function ThreadDetailPage() {
   const params = useParams();
   const router = useRouter();
-  const { user } = useAuth();
+  const { user, authFetch } = useAuth();
   const threadId = params.threadId;
 
   const [thread, setThread] = useState<any>(null);
@@ -113,7 +113,7 @@ export default function ThreadDetailPage() {
 
   const fetchThread = async () => {
     try {
-      const res = await fetch(`/api/threads/${threadId}`);
+      const res = await authFetch(`/api/threads/${threadId}`);
       const data = await res.json();
       
       if (!res.ok) {
@@ -136,20 +136,22 @@ export default function ThreadDetailPage() {
 
   if (loading) {
     return (
-      <Container maxWidth="md" sx={{ py: 8, display: 'flex', justifyContent: 'center' }}>
+      <Box component="main" sx={{ minHeight: 'calc(100vh - 64px)', bgcolor: 'background.default', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
         <CircularProgress />
-      </Container>
+      </Box>
     );
   }
 
   if (error || !thread) {
     return (
-      <Container maxWidth="md" sx={{ py: 8 }}>
-        <Typography variant="h5" color="error">{error || 'Thread not found'}</Typography>
-        <Button startIcon={<ArrowBackIcon />} onClick={() => router.push('/threads')} sx={{ mt: 2 }}>
-          Back to Threads
-        </Button>
-      </Container>
+      <Box component="main" sx={{ minHeight: 'calc(100vh - 64px)', bgcolor: 'background.default' }}>
+        <Container maxWidth="md" sx={{ py: { xs: 2.5, md: 4 } }}>
+          <Typography variant="h5" color="error">{error || 'Thread not found'}</Typography>
+          <Button startIcon={<ArrowBackIcon />} onClick={() => router.push('/threads')} sx={{ mt: 2 }}>
+            Back to Threads
+          </Button>
+        </Container>
+      </Box>
     );
   }
 
@@ -281,7 +283,8 @@ export default function ThreadDetailPage() {
   };
 
   return (
-    <Container maxWidth="md" sx={{ py: { xs: 2.5, sm: 4 }, px: { xs: 2, sm: 3 } }}>
+    <Box component="main" sx={{ minHeight: 'calc(100vh - 64px)', bgcolor: 'background.default' }}>
+    <Container maxWidth="md" sx={{ py: { xs: 2.5, md: 4 }, px: { xs: 2, md: 3 } }}>
       <Button 
         startIcon={<ArrowBackIcon />} 
         onClick={() => router.push('/threads')} 
@@ -291,16 +294,16 @@ export default function ThreadDetailPage() {
         Back to Discussions
       </Button>
       
-      <Paper elevation={2} sx={{ p: { xs: 2, sm: 4 }, mb: 4, borderRadius: 2 }}>
+      <Paper elevation={0} sx={{ p: { xs: 2, sm: 4 }, mb: 4, borderRadius: 3, border: 1, borderColor: 'divider', bgcolor: 'background.paper' }}>
         <Box sx={{ display: 'flex', alignItems: { xs: 'flex-start', sm: 'center' }, justifyContent: 'space-between', gap: 1.5, mb: 3 }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 1.5, sm: 2 }, minWidth: 0, flex: 1 }}>
             <Avatar 
               src={author?.avatar} 
               alt={author?.username} 
-              sx={{ width: 56, height: 56, cursor: 'pointer' }}
+              sx={{ width: 56, height: 56, bgcolor: 'primary.main', color: 'primary.contrastText', fontSize: '1.25rem', fontWeight: 700, cursor: 'pointer' }}
               onClick={() => router.push(`/user/${mainPost.authorId}/profile`)}
             >
-              {author?.username?.charAt(0).toUpperCase()}
+              {(author?.username?.charAt(0) ?? '?').toUpperCase()}
             </Avatar>
             <Box sx={{ minWidth: 0 }}>
               <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 1 }}>
@@ -317,8 +320,8 @@ export default function ThreadDetailPage() {
                 </Typography>
                 <FollowButton targetUserId={mainPost.authorId} />
               </Box>
-              <Box sx={{ display: 'flex', alignItems: 'center', color: 'text.secondary' }}>
-                <AccessTimeIcon sx={{ fontSize: 16, mr: 0.5 }} />
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, color: 'text.secondary', flexWrap: 'wrap' }}>
+                <AccessTimeIcon sx={{ fontSize: 16 }} />
                 <Typography variant="caption">
                   {formatDate(mainPost.createdAt)}
                 </Typography>
@@ -342,7 +345,11 @@ export default function ThreadDetailPage() {
             </Box>
           )}
 
-          {!isOwner && user && (
+          {mainPost.isModerated ? (
+            <Box sx={{ flexShrink: 0 }}>
+              <Chip label="Moderated" color="error" size="small" sx={{ fontWeight: 700, fontSize: '0.7rem', height: 20 }} />
+            </Box>
+          ) : (!isOwner && user && (
             <Box sx={{ flexShrink: 0 }}>
               <Tooltip title="Report Post">
                 <IconButton onClick={() => setReportModalOpen(true)} color="error">
@@ -350,7 +357,7 @@ export default function ThreadDetailPage() {
                 </IconButton>
               </Tooltip>
             </Box>
-          )}
+          ))}
         </Box>
 
         <Typography variant="h4" fontWeight="bold" gutterBottom sx={{ fontSize: { xs: '1.6rem', sm: '2.125rem' } }}>
@@ -377,9 +384,12 @@ export default function ThreadDetailPage() {
         )}
 
         <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mb: 3 }}>
-          {thread.tags?.map((tag: any) => (
+          {thread.tags?.filter((tag: any) => !(thread.match && tag.name.toLowerCase() === 'match')).map((tag: any) => (
             <Chip key={tag.id} label={tag.name} variant="outlined" />
           ))}
+          {thread.match && (
+            <Chip label="Match" size="small" color="info" variant="outlined" />
+          )}
         </Box>
 
         <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mb: 2 }}>
@@ -418,7 +428,7 @@ export default function ThreadDetailPage() {
 
       {/* Sentiment Analysis for Match Threads */}
       {thread.match && (thread.sentimentOverall || thread.sentimentHome || thread.sentimentAway) && (
-        <Paper elevation={1} sx={{ p: 3, mb: 4, borderRadius: 2, bgcolor: 'action.hover' }}>
+        <Paper elevation={0} sx={{ p: 3, mb: 4, borderRadius: 3, border: 1, borderColor: 'divider', bgcolor: 'action.hover' }}>
           <Typography variant="subtitle2" fontWeight="bold" color="text.secondary" gutterBottom sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
             AI Sentiment Analysis
           </Typography>
@@ -450,7 +460,7 @@ export default function ThreadDetailPage() {
 
       {/* Main Reply Box */}
       {user && !isDigest && (
-        <Paper elevation={1} sx={{ p: 3, mb: 4, borderRadius: 2 }}>
+        <Paper elevation={0} sx={{ p: 3, mb: 4, borderRadius: 3, border: 1, borderColor: 'divider', bgcolor: 'background.paper' }}>
           <Typography variant="subtitle1" fontWeight="bold" sx={{ mb: 2 }}>Add a Comment</Typography>
           <TextField 
             fullWidth 
@@ -576,5 +586,6 @@ export default function ThreadDetailPage() {
         </DialogActions>
       </Dialog>
     </Container>
+    </Box>
   );
 }

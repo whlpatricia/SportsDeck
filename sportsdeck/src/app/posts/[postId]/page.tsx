@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { 
-  Container, Typography, Box, Paper, CircularProgress, Avatar, Tooltip, Button, TextField,
+  Container, Typography, Box, Paper, CircularProgress, Avatar, Chip, Tooltip, Button, TextField,
   Dialog, DialogTitle, DialogContent, DialogActions, Collapse, IconButton, Alert
 } from '@mui/material';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
@@ -17,6 +17,7 @@ import CommentNode from '@/components/CommentNode';
 import HistoryTimeline from '@/components/HistoryTimeline';
 import FollowButton from '@/components/FollowButton';
 import ReportModal from '@/components/ReportModal';
+import PollWidget from '@/components/PollWidget';
 
 const formatDate = (dateString: string) => {
   return new Date(dateString).toLocaleDateString(undefined, { 
@@ -28,7 +29,7 @@ const formatDate = (dateString: string) => {
 export default function PostDetailPage() {
   const params = useParams();
   const router = useRouter();
-  const { user } = useAuth();
+  const { user, authFetch } = useAuth();
   const postId = params.postId;
 
   const [post, setPost] = useState<any>(null);
@@ -57,6 +58,13 @@ export default function PostDetailPage() {
   const [reportModalOpen, setReportModalOpen] = useState(false);
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
+
+  // Poll State
+  const [pollModalOpen, setPollModalOpen] = useState(false);
+  const [pollQuestion, setPollQuestion] = useState('');
+  const [pollDeadline, setPollDeadline] = useState('');
+  const [pollOptions, setPollOptions] = useState<string[]>(['', '']);
+  const [submittingPoll, setSubmittingPoll] = useState(false);
 
   const handleTranslate = async () => {
     if (isTranslated) {
@@ -87,8 +95,8 @@ export default function PostDetailPage() {
   const fetchPostAndReplies = async () => {
     try {
       const [postRes, repliesRes] = await Promise.all([
-        fetch(`/api/posts/${postId}`),
-        fetch(`/api/posts/${postId}/comments`)
+        authFetch(`/api/posts/${postId}`),
+        authFetch(`/api/posts/${postId}/comments`)
       ]);
 
       const postData = await postRes.json();
@@ -215,6 +223,50 @@ export default function PostDetailPage() {
     }
   };
 
+  const handlePollSubmit = async () => {
+    const validOptions = pollOptions.filter(o => o.trim() !== '');
+    if (!pollQuestion.trim() || !pollDeadline || validOptions.length < 2) return;
+    
+    setSubmittingPoll(true);
+    try {
+      const res = await fetch(`/api/posts/${post.id}/polls`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${localStorage.getItem('token')}`
+        },
+        body: JSON.stringify({ 
+          question: pollQuestion, 
+          deadline: new Date(pollDeadline).toISOString(),
+          options: validOptions
+        })
+      });
+      if (res.ok) {
+        setPollModalOpen(false);
+        setPollQuestion('');
+        setPollDeadline('');
+        setPollOptions(['', '']);
+        fetchPostAndReplies();
+      }
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setSubmittingPoll(false);
+    }
+  };
+
+  const addPollOption = () => {
+    if (pollOptions.length < 15) {
+      setPollOptions([...pollOptions, '']);
+    }
+  };
+
+  const updatePollOption = (index: number, value: string) => {
+    const newOptions = [...pollOptions];
+    newOptions[index] = value;
+    setPollOptions(newOptions);
+  };
+
   return (
     <Container maxWidth="md" sx={{ py: { xs: 2.5, sm: 4 }, px: { xs: 2, sm: 3 } }}>
       <Button 
@@ -232,10 +284,10 @@ export default function PostDetailPage() {
             <Avatar 
               src={post.author?.avatar} 
               alt={post.author?.username} 
-              sx={{ width: 48, height: 48, cursor: 'pointer' }}
+              sx={{ width: 48, height: 48, bgcolor: 'primary.main', color: 'primary.contrastText', fontSize: '1.1rem', fontWeight: 700, cursor: 'pointer' }}
               onClick={() => router.push(`/user/${post.authorId}/profile`)}
             >
-              {post.author?.username?.charAt(0).toUpperCase()}
+              {(post.author?.username?.charAt(0) ?? '?').toUpperCase()}
             </Avatar>
             <Box sx={{ minWidth: 0 }}>
               <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 1 }}>
@@ -252,8 +304,8 @@ export default function PostDetailPage() {
                 </Typography>
                 <FollowButton targetUserId={post.authorId} />
               </Box>
-              <Box sx={{ display: 'flex', alignItems: 'center', color: 'text.secondary', mt: 0.5 }}>
-                <AccessTimeIcon sx={{ fontSize: 16, mr: 0.5 }} />
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, color: 'text.secondary', mt: 0.5, flexWrap: 'wrap' }}>
+                <AccessTimeIcon sx={{ fontSize: 16 }} />
                 <Typography variant="caption">
                   {formatDate(post.createdAt)}
                 </Typography>
@@ -266,6 +318,9 @@ export default function PostDetailPage() {
               <Tooltip title="Edit Comment">
                 <IconButton onClick={openEditModal}><EditIcon /></IconButton>
               </Tooltip>
+              <Tooltip title="Add Poll">
+                <IconButton onClick={() => setPollModalOpen(true)}><PollIcon /></IconButton>
+              </Tooltip>
               <Tooltip title="Delete Comment">
                 <IconButton onClick={() => setDeleteConfirmOpen(true)} color="error">
                   <DeleteIcon />
@@ -274,7 +329,11 @@ export default function PostDetailPage() {
             </Box>
           )}
 
-          {!isOwner && user && (
+          {post.isModerated ? (
+            <Box sx={{ flexShrink: 0 }}>
+              <Chip label="Moderated" color="error" size="small" sx={{ fontWeight: 700, fontSize: '0.7rem', height: 20 }} />
+            </Box>
+          ) : (!isOwner && user && (
             <Box sx={{ flexShrink: 0 }}>
               <Tooltip title="Report Post">
                 <IconButton onClick={() => setReportModalOpen(true)} color="error">
@@ -282,7 +341,7 @@ export default function PostDetailPage() {
                 </IconButton>
               </Tooltip>
             </Box>
-          )}
+          ))}
         </Box>
 
         <Typography variant="body1" sx={{ whiteSpace: 'pre-wrap', mb: 4, lineHeight: 1.6, fontSize: '1.1rem' }}>
@@ -290,6 +349,18 @@ export default function PostDetailPage() {
             ? previewVersion.content 
             : (isTranslated && translatedContent ? translatedContent.content : history?.content)}
         </Typography>
+
+        {post.polls && post.polls.length > 0 && (
+          <Box sx={{ mb: 3 }}>
+            {post.polls.map((poll: any) => (
+              <PollWidget 
+                key={poll.id} 
+                poll={poll} 
+                onVoteSuccess={fetchPostAndReplies} 
+              />
+            ))}
+          </Box>
+        )}
 
         {historyOpen && (
           <HistoryTimeline 
@@ -417,6 +488,38 @@ export default function PostDetailPage() {
           <Button onClick={() => setDeleteConfirmOpen(false)} disabled={deleting}>Cancel</Button>
           <Button onClick={handleDelete} color="error" variant="contained" disabled={deleting}>
             {deleting ? <CircularProgress size={24} color="inherit" /> : 'Delete'}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Add Poll Modal */}
+      <Dialog open={pollModalOpen} onClose={() => setPollModalOpen(false)} fullWidth maxWidth="sm">
+        <DialogTitle>Create a Poll</DialogTitle>
+        <DialogContent dividers>
+          <TextField 
+            label="Question" fullWidth variant="outlined" sx={{ mb: 2, mt: 1 }}
+            value={pollQuestion} onChange={e => setPollQuestion(e.target.value)}
+          />
+          <TextField 
+            label="Deadline" type="datetime-local" fullWidth variant="outlined" sx={{ mb: 3 }}
+            InputLabelProps={{ shrink: true }}
+            value={pollDeadline} onChange={e => setPollDeadline(e.target.value)}
+          />
+          <Typography variant="subtitle2" sx={{ mb: 1 }}>Options</Typography>
+          {pollOptions.map((opt, idx) => (
+            <TextField 
+              key={idx} label={`Option ${idx + 1}`} size="small" fullWidth variant="outlined" sx={{ mb: 1 }}
+              value={opt} onChange={e => updatePollOption(idx, e.target.value)}
+            />
+          ))}
+          {pollOptions.length < 15 && (
+            <Button size="small" onClick={addPollOption} sx={{ mt: 1 }}>+ Add Option</Button>
+          )}
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setPollModalOpen(false)}>Cancel</Button>
+          <Button variant="contained" onClick={handlePollSubmit} disabled={submittingPoll || !pollQuestion.trim() || !pollDeadline || pollOptions.filter(o => o.trim()).length < 2}>
+            Create Poll
           </Button>
         </DialogActions>
       </Dialog>

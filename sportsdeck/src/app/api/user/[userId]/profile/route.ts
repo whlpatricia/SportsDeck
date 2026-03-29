@@ -29,7 +29,15 @@ export async function GET(req: Request, { params }: { params: Promise<{ userId: 
     }
 
 
-    return NextResponse.json({ user }, { status: 200 });
+    return NextResponse.json({
+      user: {
+        ...user,
+        _count: {
+          following: user._count.following,
+          followers: user._count.followedBy,
+        },
+      },
+    }, { status: 200 });
 
   } catch (error) {
     console.error("Profile GET error:", error);

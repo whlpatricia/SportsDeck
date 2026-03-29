@@ -9,6 +9,7 @@ import {
   Button,
   Card,
   CardContent,
+  Chip,
   Container,
   Dialog,
   DialogActions,
@@ -24,7 +25,6 @@ import {
   Tooltip,
   Typography,
 } from '@mui/material';
-import Grid from '@mui/material/Grid';
 import { useAuth } from '@/components/AuthProvider';
 import CommentNode from '@/components/CommentNode';
 import type {
@@ -37,7 +37,6 @@ import type {
 
 interface ActivityResponse {
   userId: number;
-  days: number;
   from: string;
   to: string;
   activity: ProfileActivityPoint[];
@@ -328,7 +327,7 @@ function ProfileSidebar({
 }: {
   profile: UserProfilePageData;
   isOwnProfile: boolean;
-  isFollowing: boolean;
+  isFollowing: boolean | null;
   onFollowToggle: () => void;
   followPending: boolean;
   activity: ProfileActivityPoint[];
@@ -375,9 +374,14 @@ function ProfileSidebar({
             </Avatar>
 
             <Box>
-              <Typography variant="h5" fontWeight={700}>
-                {profile.username ?? `User ${profile.id}`}
-              </Typography>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
+                <Typography variant="h5" fontWeight={700}>
+                  {profile.username ?? `User ${profile.id}`}
+                </Typography>
+                {profile.isBanned && (
+                  <Chip label="Banned" color="error" size="small" sx={{ fontWeight: 700, fontSize: '0.7rem', height: 20 }} />
+                )}
+              </Box>
               <Box sx={{ display: 'none' }}>
                 {getFollowerCount(profile)} followers / {getFollowingCount(profile)} following
               </Box>
@@ -463,7 +467,7 @@ function ProfileSidebar({
                   Edit profile
                 </Button>
               )
-            ) : (
+            ) : isFollowing !== null ? (
               <Button
                 variant={isFollowing ? 'outlined' : 'contained'}
                 color={isFollowing && isFollowHovered ? 'error' : 'primary'}
@@ -474,7 +478,7 @@ function ProfileSidebar({
               >
                 {followPending ? 'Updating...' : followLabel}
               </Button>
-            )}
+            ) : null}
 
             <ActivityCard points={activity} loading={activityLoading} error={activityError} />
           </Stack>
@@ -517,9 +521,9 @@ function ProfileSidebar({
 function ProfileSkeleton() {
   return (
     <Box sx={{ minHeight: 'calc(100vh - 64px)', bgcolor: 'background.default' }}>
-      <Container maxWidth="md" sx={{ py: { xs: 2.5, md: 4 }, px: { xs: 2, md: 3 } }}>
-        <Grid container spacing={{ xs: 4, md: 6 }}>
-          <Grid size={{ xs: 12, md: 7 }}>
+      <Container maxWidth="lg" sx={{ py: { xs: 2.5, md: 4 }, px: { xs: 2, md: 3 } }}>
+        <Box sx={{ display: 'flex', flexDirection: { xs: 'column', md: 'row' }, gap: 4, alignItems: 'flex-start' }}>
+          <Box sx={{ width: { xs: '100%', md: '66.66%' }, minWidth: 0 }}>
             <Stack spacing={3}>
               <Skeleton variant="text" width="40%" height={72} />
               <Skeleton variant="rounded" height={48} />
@@ -527,21 +531,21 @@ function ProfileSkeleton() {
                 <Skeleton key={index} variant="rounded" height={200} />
               ))}
             </Stack>
-          </Grid>
-          <Grid size={{ xs: 12, md: 5 }} sx={{ order: { xs: 1, md: 1 } }}>
+          </Box>
+          <Box sx={{ width: { xs: '100%', md: '33.33%' }, minWidth: 0 }}>
             <Stack spacing={3}>
               <Skeleton variant="rounded" height={280} />
               <Skeleton variant="rounded" height={200} />
             </Stack>
-          </Grid>
-        </Grid>
+          </Box>
+        </Box>
       </Container>
     </Box>
   );
 }
 
 export default function ProfilePageClient({ userId }: ProfilePageClientProps) {
-  const { user, login, loading: authLoading } = useAuth();
+  const { user, login, loading: authLoading, authFetch } = useAuth();
   const [profile, setProfile] = useState<UserProfilePageData | null>(null);
   const [profilePosts, setProfilePosts] = useState<UserProfileContentItem[]>([]);
   const [contentPage, setContentPage] = useState(1);
@@ -554,7 +558,7 @@ export default function ProfilePageClient({ userId }: ProfilePageClientProps) {
   const [error, setError] = useState<string | null>(null);
   const [activityError, setActivityError] = useState<string | null>(null);
   const [followPending, setFollowPending] = useState(false);
-  const [isFollowing, setIsFollowing] = useState(false);
+  const [isFollowing, setIsFollowing] = useState<boolean | null>(null);
   const [isEditing, setIsEditing] = useState(false);
   const [savePending, setSavePending] = useState(false);
   const [draftUsername, setDraftUsername] = useState('');
@@ -577,7 +581,7 @@ export default function ProfilePageClient({ userId }: ProfilePageClientProps) {
         fetch(`/api/user/${userId}/profile`, {
           cache: 'no-store',
         }),
-        fetch(`/api/user/${userId}/content?page=1&pageSize=10`, {
+        authFetch(`/api/user/${userId}/content?page=1&pageSize=10`, {
           cache: 'no-store',
         }),
       ]);
@@ -645,7 +649,7 @@ export default function ProfilePageClient({ userId }: ProfilePageClientProps) {
       setActivityLoading(true);
       setActivityError(null);
 
-      const response = await fetch(`/api/user/${userId}/activity?days=30`, {
+      const response = await authFetch(`/api/user/${userId}/activity`, {
         cache: 'no-store',
       });
 
@@ -682,7 +686,7 @@ export default function ProfilePageClient({ userId }: ProfilePageClientProps) {
   const reloadProfileContent = async () => {
     try {
       setError(null);
-      const response = await fetch(`/api/user/${userId}/content?page=1&pageSize=10`, {
+      const response = await authFetch(`/api/user/${userId}/content?page=1&pageSize=10`, {
         cache: 'no-store',
       });
       const payload = (await response.json()) as ContentResponse | { error?: string };
@@ -738,7 +742,7 @@ export default function ProfilePageClient({ userId }: ProfilePageClientProps) {
     try {
       setLoadingMoreContent(true);
       const nextPage = contentPage + 1;
-      const response = await fetch(`/api/user/${userId}/content?page=${nextPage}&pageSize=10`, {
+      const response = await authFetch(`/api/user/${userId}/content?page=${nextPage}&pageSize=10`, {
         cache: 'no-store',
       });
       const payload = (await response.json()) as ContentResponse | { error?: string };
@@ -963,7 +967,7 @@ export default function ProfilePageClient({ userId }: ProfilePageClientProps) {
   if (error && !profile) {
     return (
       <Box sx={{ minHeight: 'calc(100vh - 64px)', bgcolor: 'background.default' }}>
-        <Container maxWidth="md" sx={{ py: { xs: 2.5, md: 4 }, px: { xs: 2, md: 3 } }}>
+        <Container maxWidth="lg" sx={{ py: { xs: 2.5, md: 4 }, px: { xs: 2, md: 3 } }}>
           <Alert severity="error">{error}</Alert>
         </Container>
       </Box>
@@ -976,15 +980,33 @@ export default function ProfilePageClient({ userId }: ProfilePageClientProps) {
 
   return (
     <Box component="main" sx={{ minHeight: 'calc(100vh - 64px)', bgcolor: 'background.default' }}>
-      <Container maxWidth="md" sx={{ py: { xs: 2.5, md: 4 }, px: { xs: 2, md: 3 } }}>
-        <Grid
-          container
-          spacing={{ xs: 4, md: 4 }}
-          sx={{
-            alignItems: 'start',
-          }}
-        >
-          <Grid size={{ xs: 12, md: 5 }} sx={{ order: { xs: 1, md: 2 } }}>
+      <Container maxWidth="lg" sx={{ py: { xs: 2.5, md: 4 }, px: { xs: 2, md: 3 } }}>
+        <Box sx={{ display: 'flex', flexDirection: { xs: 'column', md: 'row' }, gap: 4, alignItems: 'flex-start' }}>
+
+          {/* Left column: posts & content */}
+          <Box sx={{ width: { xs: '100%', md: '66.66%' }, minWidth: 0, order: { xs: 2, md: 1 } }}>
+            <Stack spacing={4}>
+              <ProfileHeader username={profile.username ?? `User ${profile.id}`} />
+
+              {error ? <Alert severity="warning">{error}</Alert> : null}
+
+              <ProfileSection
+                title="Posts"
+                items={profilePosts}
+                onContentChange={() => void reloadProfileContent()}
+                emptyTitle="No content yet"
+                emptyBody="Posts and comments published by this user will appear here."
+              />
+              {hasMoreContent ? (
+                <Box ref={loadMoreContentRef} sx={{ py: 2 }}>
+                  {loadingMoreContent ? <Skeleton variant="rounded" height={72} /> : null}
+                </Box>
+              ) : null}
+            </Stack>
+          </Box>
+
+          {/* Right column: sidebar */}
+          <Box sx={{ width: { xs: '100%', md: '33.33%' }, minWidth: 0, order: { xs: 1, md: 2 } }}>
             <ProfileSidebar
               profile={profile}
               isOwnProfile={isOwnProfile}
@@ -1016,29 +1038,9 @@ export default function ProfilePageClient({ userId }: ProfilePageClientProps) {
               onAvatarDraftChange={setDraftAvatar}
               onAvatarApply={handleAvatarApply}
             />
-          </Grid>
+          </Box>
 
-          <Grid size={{ xs: 12, md: 7 }} sx={{ order: { xs: 2, md: 1 } }}>
-            <Stack spacing={4}>
-              <ProfileHeader username={profile.username ?? `User ${profile.id}`} />
-
-              {error ? <Alert severity="warning">{error}</Alert> : null}
-
-              <ProfileSection
-                title="Posts"
-                items={profilePosts}
-                onContentChange={() => void reloadProfileContent()}
-                emptyTitle="No content yet"
-                emptyBody="Posts and comments published by this user will appear here."
-              />
-              {hasMoreContent ? (
-                <Box ref={loadMoreContentRef} sx={{ py: 2 }}>
-                  {loadingMoreContent ? <Skeleton variant="rounded" height={72} /> : null}
-                </Box>
-              ) : null}
-            </Stack>
-          </Grid>
-        </Grid>
+        </Box>
       </Container>
     </Box>
   );

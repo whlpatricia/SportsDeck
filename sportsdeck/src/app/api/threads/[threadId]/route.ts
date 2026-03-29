@@ -1,7 +1,7 @@
 import paginatedFindMany from "@/lib/pagination";
 import { prisma } from "../../../../../prisma/db";
 import { NextRequest, NextResponse } from "next/server";
-import { getAuthUser } from "@/lib/authHelper";
+import { getAuthUser, getOptionalAuthUser, buildPostVisibilityWhere, sanitizePost } from "@/lib/authHelper";
 
 export async function GET(
     _request: NextRequest,
@@ -13,14 +13,13 @@ export async function GET(
         return NextResponse.json({ error: "Invalid thread id" }, { status: 400 });
     }
 
+    const { user: requestingUser } = await getOptionalAuthUser(_request);
+
     try {
         const thread = await prisma.discussionThread.findUnique({
             where: { 
               id: threadId,
-              mainPost: {
-                isDeleted: false,
-                isHidden: false,
-              }
+              mainPost: buildPostVisibilityWhere(requestingUser),
             },
             include: {
                 team: true,
@@ -68,8 +67,7 @@ export async function GET(
             modelName: "Post",
             where: {
                 parentId: thread.mainPost.id,
-                isHidden: false,
-                isDeleted: false,
+                ...buildPostVisibilityWhere(requestingUser),
             },
             orderBy: {
                 comments: {
@@ -113,8 +111,11 @@ export async function GET(
           : false;
 
         return NextResponse.json({ 
-          mainPost: thread.mainPost,
-          comments: posts,
+          mainPost: sanitizePost(thread.mainPost, requestingUser),
+          comments: {
+            ...posts,
+            data: (posts.data as any[]).map((p) => sanitizePost(p, requestingUser)),
+          },
           tags: thread.tags,
           isClosed,
           match: thread.match,

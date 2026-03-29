@@ -86,25 +86,39 @@ export function AuthProvider({ children, googleClientId }: { children: ReactNode
     });
   };
 
-  // Helper to update token if server refreshed it
-  const updateTokenIfRefreshed = (res: Response) => {
-    const newToken = res.headers.get('X-New-Access-Token');
-    if (newToken) {
-        localStorage.setItem('token', newToken);
-    }
-    return res;
-  };
-
-  const authFetch = async (url: string, options: RequestInit = {}) => {
+  const authFetch = async (url: string, options: RequestInit = {}): Promise<Response> => {
     const token = localStorage.getItem('token');
     const headers = new Headers(options.headers || {});
-    
+
     if (token && !headers.has('Authorization')) {
       headers.set('Authorization', `Bearer ${token}`);
     }
 
     const res = await fetch(url, { ...options, headers });
-    return updateTokenIfRefreshed(res);
+
+    // On 401, attempt a token refresh then replay the original request once.
+    // The browser automatically includes the httpOnly refreshToken cookie with
+    // the POST to /api/auth/refresh — no middleware needs to forward it.
+    if (res.status === 401 && token) {
+      const refreshRes = await fetch('/api/auth/refresh', { method: 'POST' });
+
+      if (refreshRes.ok) {
+        const { token: newToken } = await refreshRes.json();
+        localStorage.setItem('token', newToken);
+
+        const retryHeaders = new Headers(options.headers || {});
+        retryHeaders.set('Authorization', `Bearer ${newToken}`);
+        return fetch(url, { ...options, headers: retryHeaders });
+      }
+
+      // Refresh failed — session is dead, clear local state
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
+      setUser(null);
+      setFollowingIds(new Set());
+    }
+
+    return res;
   };
 
   if (!googleClientId) {

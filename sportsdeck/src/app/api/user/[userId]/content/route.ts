@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import paginatedFindMany from "@/lib/pagination";
-import { getUserIdFromParams } from "@/lib/authHelper";
+import { getUserIdFromParams, getOptionalAuthUser, buildPostVisibilityWhere, sanitizePost } from "@/lib/authHelper";
 
 const latestHistoryInclude = {
   take: 1,
@@ -38,17 +38,28 @@ export async function GET(req: Request, { params }: { params: Promise<{ userId: 
   const { id: targetUserId, error: idError } = await getUserIdFromParams(params);
   if (idError || targetUserId === undefined) return idError;
 
+  const { user: requestingUser } = await getOptionalAuthUser(req);
+
   const { searchParams } = new URL(req.url);
   const pageSizeParam = searchParams.get("pageSize");
   const pageParam = searchParams.get("page");
+
+  // When viewing another user's profile, use the standard visibility rules.
+  // When viewing your own profile (or admin), moderated posts are also shown.
+  const isOwnerOrAdmin =
+    requestingUser?.role === "admin" ||
+    requestingUser?.userId === targetUserId;
+
+  const visibilityWhere = isOwnerOrAdmin
+    ? { isDeleted: false }
+    : { isDeleted: false, isHidden: false, isModerated: false };
 
   const posts = await paginatedFindMany({
     modelName: "Post",
     orderBy: { updatedAt: "desc" },
     where: {
       authorId: targetUserId,
-      isDeleted: false,
-      isHidden: false,
+      ...visibilityWhere,
     },
     include: {
       history: latestHistoryInclude,
@@ -72,11 +83,14 @@ export async function GET(req: Request, { params }: { params: Promise<{ userId: 
     ...(pageSizeParam && Number(pageSizeParam) > 0 && { pageSize: Number(pageSizeParam) }),
   });
 
-  const content = (posts.data as any[]).map((post) => ({
-    kind: post.parentId ? "reply" : "post",
-    post,
-    parentPost: post.parentPost ?? null,
-  }));
+  const content = (posts.data as any[]).map((post) => {
+    const sanitized = sanitizePost(post, requestingUser);
+    return {
+      kind: post.parentId ? "reply" : "post",
+      post: sanitized,
+      parentPost: sanitized.parentPost ?? null,
+    };
+  });
 
   return NextResponse.json({
     content,

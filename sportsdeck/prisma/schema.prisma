@@ -173,6 +173,7 @@ model Team {
   id                Int                @id @default(autoincrement())
   name              String             @unique
   logo              String?
+  venue             String?
   leagueId          Int
   league            League             @relation(fields: [leagueId], references: [id])
   homeMatches       Match[]            @relation("homeTeam")

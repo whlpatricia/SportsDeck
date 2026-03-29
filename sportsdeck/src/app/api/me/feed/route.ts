@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getAuthUser } from "@/lib/authHelper";
+import { getAuthUser, sanitizePost } from "@/lib/authHelper";
 import { prisma } from "../../../../../prisma/db";
 
 export async function GET(request: NextRequest) {
@@ -31,6 +31,7 @@ export async function GET(request: NextRequest) {
         authorId: { in: followedUserIds },
         isDeleted: false,
         isHidden: false,
+        isModerated: false,
       },
       include: {
         author: { select: { id: true, username: true, avatar: true } },
@@ -92,7 +93,8 @@ export async function GET(request: NextRequest) {
         parentPost: { authorId: userId },
         authorId: { not: userId },
         isDeleted: false,
-        isHidden: false
+        isHidden: false,
+        isModerated: false,
       },
       include: {
         author: { select: { id: true, username: true, avatar: true } },
@@ -104,12 +106,15 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json({
       communityFeed: {
-        following: postsFromFollowing,
-        teamThreads: teamThreads
+        following: postsFromFollowing.map((p: any) => sanitizePost(p, decodedToken)),
+        teamThreads: teamThreads.map((t: any) => ({
+          ...t,
+          mainPost: t.mainPost ? sanitizePost(t.mainPost, decodedToken) : null,
+        })),
       },
       dashboard: {
         matches: teamMatches,
-        interactions: interactions,
+        interactions: interactions.map((p: any) => sanitizePost(p, decodedToken)),
         team: me.favoriteTeam
       }
     });
