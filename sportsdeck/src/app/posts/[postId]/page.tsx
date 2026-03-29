@@ -17,6 +17,7 @@ import CommentNode from '@/components/CommentNode';
 import HistoryTimeline from '@/components/HistoryTimeline';
 import FollowButton from '@/components/FollowButton';
 import ReportModal from '@/components/ReportModal';
+import PollWidget from '@/components/PollWidget';
 
 const formatDate = (dateString: string) => {
   return new Date(dateString).toLocaleDateString(undefined, { 
@@ -290,6 +291,18 @@ export default function PostDetailPage() {
             ? previewVersion.content 
             : (isTranslated && translatedContent ? translatedContent.content : history?.content)}
         </Typography>
+
+        {post.polls && post.polls.length > 0 && (
+          <Box sx={{ mb: 3 }}>
+            {post.polls.map((poll: any) => (
+              <PollWidget 
+                key={poll.id} 
+                poll={poll} 
+                onVoteSuccess={fetchPostAndReplies} 
+              />
+            ))}
+          </Box>
+        )}
 
         {historyOpen && (
           <HistoryTimeline 
