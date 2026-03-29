@@ -60,12 +60,14 @@ export class SportsApiService {
         update: {
           name: teamData.name,
           logo: teamData.crest,
+          venue: teamData.venue || null,
           leagueId: league.id,
         },
         create: {
           id: teamData.id,
           name: teamData.name,
           logo: teamData.crest,
+          venue: teamData.venue || null,
           leagueId: league.id,
         },
       });
@@ -103,8 +105,10 @@ export class SportsApiService {
     let updatedCount = 0;
     for (const matchData of matchesData.matches) {
       // Ensure teams exist (in case we didn't run seedData first)
-      await this.ensureTeamExists(matchData.homeTeam, competitionId);
+      const homeTeam = await this.ensureTeamExists(matchData.homeTeam, competitionId);
       await this.ensureTeamExists(matchData.awayTeam, competitionId);
+
+      const venue = matchData.venue || homeTeam.venue || "TBD";
 
       await prisma.match.upsert({
         where: { id: matchData.id },
@@ -113,14 +117,14 @@ export class SportsApiService {
           awayTeamScore: matchData.score?.fullTime?.away ?? null,
           status: matchData.status,
           matchDate: new Date(matchData.utcDate),
-          venue: matchData.venue || "TBD",
+          venue: venue,
         },
         create: {
           id: matchData.id,
           homeTeamId: matchData.homeTeam.id,
           awayTeamId: matchData.awayTeam.id,
           matchDate: new Date(matchData.utcDate),
-          venue: matchData.venue || "TBD",
+          venue: venue,
           homeTeamScore: matchData.score?.fullTime?.home ?? null,
           awayTeamScore: matchData.score?.fullTime?.away ?? null,
           status: matchData.status,
@@ -153,8 +157,10 @@ export class SportsApiService {
       const competitionId = matchData.competition.id;
       
       await this.ensureLeagueExists(competitionId, matchData.competition.name);
-      await this.ensureTeamExists(matchData.homeTeam, competitionId);
+      const homeTeam = await this.ensureTeamExists(matchData.homeTeam, competitionId);
       await this.ensureTeamExists(matchData.awayTeam, competitionId);
+
+      const venue = matchData.venue || homeTeam.venue || "TBD";
 
       await prisma.match.upsert({
         where: { id: matchData.id },
@@ -163,14 +169,14 @@ export class SportsApiService {
           awayTeamScore: matchData.score?.fullTime?.away ?? null,
           status: matchData.status,
           matchDate: new Date(matchData.utcDate),
-          venue: matchData.venue || "TBD",
+          venue: venue,
         },
         create: {
           id: matchData.id,
           homeTeamId: matchData.homeTeam.id,
           awayTeamId: matchData.awayTeam.id,
           matchDate: new Date(matchData.utcDate),
-          venue: matchData.venue || "TBD",
+          venue: venue,
           homeTeamScore: matchData.score?.fullTime?.home ?? null,
           awayTeamScore: matchData.score?.fullTime?.away ?? null,
           status: matchData.status,
@@ -197,8 +203,10 @@ export class SportsApiService {
       
       // Ensure teams and league exist
       await this.ensureLeagueExists(competitionId, matchData.competition.name);
-      await this.ensureTeamExists(matchData.homeTeam, competitionId);
+      const homeTeam = await this.ensureTeamExists(matchData.homeTeam, competitionId);
       await this.ensureTeamExists(matchData.awayTeam, competitionId);
+
+      const venue = matchData.venue || homeTeam.venue || "TBD";
 
       await prisma.match.upsert({
         where: { id: matchData.id },
@@ -207,14 +215,14 @@ export class SportsApiService {
           awayTeamScore: matchData.score?.fullTime?.away ?? null,
           status: matchData.status,
           matchDate: new Date(matchData.utcDate),
-          venue: matchData.venue || "TBD",
+          venue: venue,
         },
         create: {
           id: matchData.id,
           homeTeamId: matchData.homeTeam.id,
           awayTeamId: matchData.awayTeam.id,
           matchDate: new Date(matchData.utcDate),
-          venue: matchData.venue || "TBD",
+          venue: venue,
           homeTeamScore: matchData.score?.fullTime?.home ?? null,
           awayTeamScore: matchData.score?.fullTime?.away ?? null,
           status: matchData.status,
@@ -249,19 +257,21 @@ export class SportsApiService {
    * Helper to ensure a team exists in the database
    */
   private static async ensureTeamExists(teamData: any, leagueId: number) {
-    const existingTeam = await prisma.team.findUnique({
+    let team = await prisma.team.findUnique({
       where: { id: teamData.id }
     });
 
-    if (!existingTeam) {
-      await prisma.team.create({
+    if (!team) {
+      team = await prisma.team.create({
         data: {
           id: teamData.id,
           name: teamData.name,
           logo: teamData.crest,
-          leagueId: leagueId
+          leagueId: leagueId,
+          venue: teamData.venue || null
         }
       });
     }
+    return team;
   }
 }
