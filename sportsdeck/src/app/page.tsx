@@ -533,7 +533,7 @@ export default function Home() {
                   width: 8,
                   height: 8,
                   borderRadius: '50%',
-                  bgcolor: '#10b981',
+                  bgcolor: 'primary.main',
                   boxShadow: '0 0 0 3px rgba(16,185,129,0.25)',
                   animation: 'pulse 2s cubic-bezier(0.4,0,0.6,1) infinite',
                   '@keyframes pulse': {
@@ -547,7 +547,7 @@ export default function Home() {
                   fontSize: '0.75rem',
                   fontWeight: 800,
                   letterSpacing: '0.12em',
-                  color: '#10b981',
+                  color: 'primary.main',
                   textTransform: 'uppercase',
                 }}
               >
@@ -601,14 +601,13 @@ export default function Home() {
                       component={Link}
                       href="/standings"
                       variant="contained"
+                      color="primary"
                       size="large"
                       sx={{
                         px: 3.5,
                         py: 1.4,
                         fontSize: '1rem',
                         fontWeight: 800,
-                        bgcolor: '#10b981',
-                        '&:hover': { bgcolor: '#059669' },
                         borderRadius: 2,
                       }}
                     >
@@ -642,14 +641,13 @@ export default function Home() {
                       component={Link}
                       href="/signup"
                       variant="contained"
+                      color="primary"
                       size="large"
                       sx={{
                         px: 3.5,
                         py: 1.4,
                         fontSize: '1rem',
                         fontWeight: 800,
-                        bgcolor: '#10b981',
-                        '&:hover': { bgcolor: '#059669' },
                         borderRadius: 2,
                       }}
                     >

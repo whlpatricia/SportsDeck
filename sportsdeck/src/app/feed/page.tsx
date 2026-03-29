@@ -69,7 +69,7 @@ export default function FeedPage() {
 
   if (loading || authLoading) {
     return (
-      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '80vh' }}>
+      <Box component="main" sx={{ minHeight: 'calc(100vh - 64px)', bgcolor: 'background.default', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
         <CircularProgress />
       </Box>
     );
@@ -77,9 +77,11 @@ export default function FeedPage() {
 
   if (error) {
     return (
-      <Container maxWidth="lg" sx={{ py: 4 }}>
-        <Typography color="error" variant="h6">{error}</Typography>
-      </Container>
+      <Box component="main" sx={{ minHeight: 'calc(100vh - 64px)', bgcolor: 'background.default' }}>
+        <Container maxWidth="lg" sx={{ py: { xs: 2.5, md: 4 } }}>
+          <Typography color="error" variant="h6">{error}</Typography>
+        </Container>
+      </Box>
     );
   }
 
@@ -97,11 +99,12 @@ export default function FeedPage() {
   .slice(0, 10);
 
   return (
-    <Container maxWidth="lg" sx={{ py: 4 }}>
-      {/* Header moved outside the columns to ensure cards below it start at the same level */}
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 3 }}>
-        <TrendingUpIcon color="primary" sx={{ fontSize: 32 }} />
-        <Typography variant="h4" fontWeight="bold">Your Feed</Typography>
+    <Box component="main" sx={{ minHeight: 'calc(100vh - 64px)', bgcolor: 'background.default' }}>
+    <Container maxWidth="lg" sx={{ py: { xs: 2.5, md: 4 }, px: { xs: 2, md: 3 } }}>
+      <Box sx={{ mb: 3 }}>
+        <Typography variant="h2" fontWeight={900} sx={{ fontSize: { xs: '2.3rem', md: '3.2rem' }, letterSpacing: '-0.04em' }}>
+          Your Feed
+        </Typography>
       </Box>
 
       <Box 
@@ -113,7 +116,7 @@ export default function FeedPage() {
         }}
       >
         {/* === Left Column: Main Feed === */}
-        <Box sx={{ width: { xs: '100%', md: '66.66%' }, display: 'flex', flexDirection: 'column', gap: 3, minWidth: 0 }}>
+        <Box sx={{ width: { xs: '100%', md: '66.66%' }, display: 'flex', flexDirection: 'column', gap: 3, minWidth: 0, order: { xs: 2, md: 1 } }}>
           {unifiedFeed.length === 0 ? (
             <WelcomeCard />
           ) : (
@@ -124,13 +127,14 @@ export default function FeedPage() {
         </Box>
 
         {/* === Right Column: Dashboard === */}
-        <Box sx={{ width: { xs: '100%', md: '33.33%' }, display: 'flex', flexDirection: 'column', gap: 3, minWidth: 0 }}>
+        <Box sx={{ width: { xs: '100%', md: '33.33%' }, display: 'flex', flexDirection: 'column', gap: 3, minWidth: 0, order: { xs: 1, md: 2 } }}>
           {team && <FavoriteTeamCard team={team} />}
           {matches && matches.length > 0 && <MatchScoresCard matches={matches} />}
           {interactions && interactions.length > 0 && <InteractionsCard interactions={interactions} />}
         </Box>
       </Box>
     </Container>
+    </Box>
   );
 }
 
@@ -138,7 +142,6 @@ export default function FeedPage() {
 
 function FeedItem({ item }: { item: any }) {
   const router = useRouter();
-  const theme = useTheme();
   const isPost = item.type === 'post';
   
   const history = item.history?.[0] || item.mainPost?.history?.[0];
@@ -154,16 +157,16 @@ function FeedItem({ item }: { item: any }) {
       onClick={handleClick}
       sx={{
         p: { xs: 2, sm: 3 },
-        borderRadius: 4,
-        border: '1px solid',
+        borderRadius: 3,
+        border: 1,
         borderColor: 'divider',
+        bgcolor: 'background.paper',
         cursor: 'pointer',
-        transition: 'border-color 0.2s, transform 0.2s, box-shadow 0.2s',
+        transition: 'border-color 0.2s ease, transform 0.2s ease',
         overflow: 'hidden',
         '&:hover': {
           transform: 'translateY(-2px)',
           borderColor: 'primary.main',
-          boxShadow: theme.shadows[2],
         },
       }}
     >
@@ -231,7 +234,7 @@ function FeedItem({ item }: { item: any }) {
 }
 
 const WelcomeCard = () => (
-  <Paper sx={{ p: 4, textAlign: 'center', borderRadius: 4, bgcolor: 'background.paper' }}>
+  <Paper elevation={0} sx={{ p: 4, textAlign: 'center', borderRadius: 3, border: 1, borderColor: 'divider', bgcolor: 'background.paper' }}>
     <GroupsIcon sx={{ fontSize: 60, color: 'text.disabled', mb: 2 }} />
     <Typography variant="h6" gutterBottom>Your feed is quiet...</Typography>
     <Typography color="text.secondary" sx={{ mb: 3 }}>Follow other fans or pick a favorite team to see updates here.</Typography>
@@ -240,7 +243,7 @@ const WelcomeCard = () => (
 );
 
 const InteractionsCard = ({ interactions }: { interactions: any[] }) => (
-  <Paper sx={{ p: 2, borderRadius: 4 }}>
+  <Paper elevation={0} sx={{ p: 2, borderRadius: 3, border: 1, borderColor: 'divider', bgcolor: 'background.paper' }}>
     <Typography variant="h6" fontWeight="bold" sx={{ p: 1, mb: 1 }}>New Replies</Typography>
     <Stack spacing={2}>
       {interactions.map((interaction: any) => (
@@ -267,7 +270,7 @@ function InteractionItem({ interaction }: { interaction: any }) {
 const FavoriteTeamCard = ({ team }: { team: any }) => {
   const theme = useTheme();
   return (
-    <Paper elevation={0} sx={{ p: 3, borderRadius: 4, bgcolor: theme.palette.mode === 'dark' ? 'rgba(16, 185, 129, 0.1)' : '#f0fdfa', border: '1px solid', borderColor: 'primary.main' }}>
+    <Paper elevation={0} sx={{ p: 3, borderRadius: 3, bgcolor: theme.palette.mode === 'dark' ? 'rgba(16, 185, 129, 0.1)' : '#f0fdfa', border: 1, borderColor: 'primary.main' }}>
       <Typography variant="overline" color="primary.dark" fontWeight="bold">Favorite Team</Typography>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, my: 1.5, minWidth: 0 }}>
         <Avatar src={team.logo} sx={{ width: 56, height: 56, bgcolor: 'white', p: 0.5, flexShrink: 0 }}>{team.name.charAt(0)}</Avatar>
@@ -278,7 +281,7 @@ const FavoriteTeamCard = ({ team }: { team: any }) => {
 };
 
 const MatchScoresCard = ({ matches }: { matches: any[] }) => (
-  <Paper sx={{ p: 2, borderRadius: 4 }}>
+  <Paper elevation={0} sx={{ p: 2, borderRadius: 3, border: 1, borderColor: 'divider', bgcolor: 'background.paper' }}>
     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, p: 1, mb: 1 }}>
       <ScoreboardIcon color="secondary" />
       <Typography variant="h6" fontWeight="bold">Recent Scores</Typography>

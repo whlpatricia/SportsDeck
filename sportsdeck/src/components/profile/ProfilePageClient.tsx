@@ -24,7 +24,6 @@ import {
   Tooltip,
   Typography,
 } from '@mui/material';
-import Grid from '@mui/material/Grid';
 import { useAuth } from '@/components/AuthProvider';
 import CommentNode from '@/components/CommentNode';
 import type {
@@ -517,9 +516,9 @@ function ProfileSidebar({
 function ProfileSkeleton() {
   return (
     <Box sx={{ minHeight: 'calc(100vh - 64px)', bgcolor: 'background.default' }}>
-      <Container maxWidth="md" sx={{ py: { xs: 2.5, md: 4 }, px: { xs: 2, md: 3 } }}>
-        <Grid container spacing={{ xs: 4, md: 6 }}>
-          <Grid size={{ xs: 12, md: 7 }}>
+      <Container maxWidth="lg" sx={{ py: { xs: 2.5, md: 4 }, px: { xs: 2, md: 3 } }}>
+        <Box sx={{ display: 'flex', flexDirection: { xs: 'column', md: 'row' }, gap: 4, alignItems: 'flex-start' }}>
+          <Box sx={{ width: { xs: '100%', md: '66.66%' }, minWidth: 0 }}>
             <Stack spacing={3}>
               <Skeleton variant="text" width="40%" height={72} />
               <Skeleton variant="rounded" height={48} />
@@ -527,14 +526,14 @@ function ProfileSkeleton() {
                 <Skeleton key={index} variant="rounded" height={200} />
               ))}
             </Stack>
-          </Grid>
-          <Grid size={{ xs: 12, md: 5 }} sx={{ order: { xs: 1, md: 1 } }}>
+          </Box>
+          <Box sx={{ width: { xs: '100%', md: '33.33%' }, minWidth: 0 }}>
             <Stack spacing={3}>
               <Skeleton variant="rounded" height={280} />
               <Skeleton variant="rounded" height={200} />
             </Stack>
-          </Grid>
-        </Grid>
+          </Box>
+        </Box>
       </Container>
     </Box>
   );
@@ -963,7 +962,7 @@ export default function ProfilePageClient({ userId }: ProfilePageClientProps) {
   if (error && !profile) {
     return (
       <Box sx={{ minHeight: 'calc(100vh - 64px)', bgcolor: 'background.default' }}>
-        <Container maxWidth="md" sx={{ py: { xs: 2.5, md: 4 }, px: { xs: 2, md: 3 } }}>
+        <Container maxWidth="lg" sx={{ py: { xs: 2.5, md: 4 }, px: { xs: 2, md: 3 } }}>
           <Alert severity="error">{error}</Alert>
         </Container>
       </Box>
@@ -976,15 +975,33 @@ export default function ProfilePageClient({ userId }: ProfilePageClientProps) {
 
   return (
     <Box component="main" sx={{ minHeight: 'calc(100vh - 64px)', bgcolor: 'background.default' }}>
-      <Container maxWidth="md" sx={{ py: { xs: 2.5, md: 4 }, px: { xs: 2, md: 3 } }}>
-        <Grid
-          container
-          spacing={{ xs: 4, md: 4 }}
-          sx={{
-            alignItems: 'start',
-          }}
-        >
-          <Grid size={{ xs: 12, md: 5 }} sx={{ order: { xs: 1, md: 2 } }}>
+      <Container maxWidth="lg" sx={{ py: { xs: 2.5, md: 4 }, px: { xs: 2, md: 3 } }}>
+        <Box sx={{ display: 'flex', flexDirection: { xs: 'column', md: 'row' }, gap: 4, alignItems: 'flex-start' }}>
+
+          {/* Left column: posts & content */}
+          <Box sx={{ width: { xs: '100%', md: '66.66%' }, minWidth: 0, order: { xs: 2, md: 1 } }}>
+            <Stack spacing={4}>
+              <ProfileHeader username={profile.username ?? `User ${profile.id}`} />
+
+              {error ? <Alert severity="warning">{error}</Alert> : null}
+
+              <ProfileSection
+                title="Posts"
+                items={profilePosts}
+                onContentChange={() => void reloadProfileContent()}
+                emptyTitle="No content yet"
+                emptyBody="Posts and comments published by this user will appear here."
+              />
+              {hasMoreContent ? (
+                <Box ref={loadMoreContentRef} sx={{ py: 2 }}>
+                  {loadingMoreContent ? <Skeleton variant="rounded" height={72} /> : null}
+                </Box>
+              ) : null}
+            </Stack>
+          </Box>
+
+          {/* Right column: sidebar */}
+          <Box sx={{ width: { xs: '100%', md: '33.33%' }, minWidth: 0, order: { xs: 1, md: 2 } }}>
             <ProfileSidebar
               profile={profile}
               isOwnProfile={isOwnProfile}
@@ -1016,29 +1033,9 @@ export default function ProfilePageClient({ userId }: ProfilePageClientProps) {
               onAvatarDraftChange={setDraftAvatar}
               onAvatarApply={handleAvatarApply}
             />
-          </Grid>
+          </Box>
 
-          <Grid size={{ xs: 12, md: 7 }} sx={{ order: { xs: 2, md: 1 } }}>
-            <Stack spacing={4}>
-              <ProfileHeader username={profile.username ?? `User ${profile.id}`} />
-
-              {error ? <Alert severity="warning">{error}</Alert> : null}
-
-              <ProfileSection
-                title="Posts"
-                items={profilePosts}
-                onContentChange={() => void reloadProfileContent()}
-                emptyTitle="No content yet"
-                emptyBody="Posts and comments published by this user will appear here."
-              />
-              {hasMoreContent ? (
-                <Box ref={loadMoreContentRef} sx={{ py: 2 }}>
-                  {loadingMoreContent ? <Skeleton variant="rounded" height={72} /> : null}
-                </Box>
-              ) : null}
-            </Stack>
-          </Grid>
-        </Grid>
+        </Box>
       </Container>
     </Box>
   );

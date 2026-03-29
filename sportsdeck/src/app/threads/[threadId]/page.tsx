@@ -136,20 +136,22 @@ export default function ThreadDetailPage() {
 
   if (loading) {
     return (
-      <Container maxWidth="md" sx={{ py: 8, display: 'flex', justifyContent: 'center' }}>
+      <Box component="main" sx={{ minHeight: 'calc(100vh - 64px)', bgcolor: 'background.default', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
         <CircularProgress />
-      </Container>
+      </Box>
     );
   }
 
   if (error || !thread) {
     return (
-      <Container maxWidth="md" sx={{ py: 8 }}>
-        <Typography variant="h5" color="error">{error || 'Thread not found'}</Typography>
-        <Button startIcon={<ArrowBackIcon />} onClick={() => router.push('/threads')} sx={{ mt: 2 }}>
-          Back to Threads
-        </Button>
-      </Container>
+      <Box component="main" sx={{ minHeight: 'calc(100vh - 64px)', bgcolor: 'background.default' }}>
+        <Container maxWidth="md" sx={{ py: { xs: 2.5, md: 4 } }}>
+          <Typography variant="h5" color="error">{error || 'Thread not found'}</Typography>
+          <Button startIcon={<ArrowBackIcon />} onClick={() => router.push('/threads')} sx={{ mt: 2 }}>
+            Back to Threads
+          </Button>
+        </Container>
+      </Box>
     );
   }
 
@@ -281,7 +283,8 @@ export default function ThreadDetailPage() {
   };
 
   return (
-    <Container maxWidth="md" sx={{ py: { xs: 2.5, sm: 4 }, px: { xs: 2, sm: 3 } }}>
+    <Box component="main" sx={{ minHeight: 'calc(100vh - 64px)', bgcolor: 'background.default' }}>
+    <Container maxWidth="md" sx={{ py: { xs: 2.5, md: 4 }, px: { xs: 2, md: 3 } }}>
       <Button 
         startIcon={<ArrowBackIcon />} 
         onClick={() => router.push('/threads')} 
@@ -291,7 +294,7 @@ export default function ThreadDetailPage() {
         Back to Discussions
       </Button>
       
-      <Paper elevation={2} sx={{ p: { xs: 2, sm: 4 }, mb: 4, borderRadius: 2 }}>
+      <Paper elevation={0} sx={{ p: { xs: 2, sm: 4 }, mb: 4, borderRadius: 3, border: 1, borderColor: 'divider', bgcolor: 'background.paper' }}>
         <Box sx={{ display: 'flex', alignItems: { xs: 'flex-start', sm: 'center' }, justifyContent: 'space-between', gap: 1.5, mb: 3 }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 1.5, sm: 2 }, minWidth: 0, flex: 1 }}>
             <Avatar 
@@ -421,7 +424,7 @@ export default function ThreadDetailPage() {
 
       {/* Sentiment Analysis for Match Threads */}
       {thread.match && (thread.sentimentOverall || thread.sentimentHome || thread.sentimentAway) && (
-        <Paper elevation={1} sx={{ p: 3, mb: 4, borderRadius: 2, bgcolor: 'action.hover' }}>
+        <Paper elevation={0} sx={{ p: 3, mb: 4, borderRadius: 3, border: 1, borderColor: 'divider', bgcolor: 'action.hover' }}>
           <Typography variant="subtitle2" fontWeight="bold" color="text.secondary" gutterBottom sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
             AI Sentiment Analysis
           </Typography>
@@ -453,7 +456,7 @@ export default function ThreadDetailPage() {
 
       {/* Main Reply Box */}
       {user && !isDigest && (
-        <Paper elevation={1} sx={{ p: 3, mb: 4, borderRadius: 2 }}>
+        <Paper elevation={0} sx={{ p: 3, mb: 4, borderRadius: 3, border: 1, borderColor: 'divider', bgcolor: 'background.paper' }}>
           <Typography variant="subtitle1" fontWeight="bold" sx={{ mb: 2 }}>Add a Comment</Typography>
           <TextField 
             fullWidth 
@@ -579,5 +582,6 @@ export default function ThreadDetailPage() {
         </DialogActions>
       </Dialog>
     </Container>
+    </Box>
   );
 }

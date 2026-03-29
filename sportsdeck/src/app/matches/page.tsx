@@ -332,7 +332,7 @@ export default function MatchesPage() {
       component="main"
       sx={{ minHeight: 'calc(100vh - 64px)', bgcolor: 'background.default' }}
     >
-      <Container maxWidth="md" sx={{ py: { xs: 2.5, md: 4 }, px: { xs: 2, md: 3 } }}>
+      <Container maxWidth="lg" sx={{ py: { xs: 2.5, md: 4 }, px: { xs: 2, md: 3 } }}>
         <Stack spacing={4}>
           <Box>
             <Typography variant="h2" fontWeight={900} sx={{ fontSize: { xs: '2.3rem', md: '3.2rem' }, letterSpacing: '-0.04em' }}>

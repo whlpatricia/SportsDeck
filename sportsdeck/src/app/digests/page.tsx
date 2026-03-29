@@ -142,20 +142,22 @@ export default function DigestPage() {
 
   if (loading) {
     return (
-      <Container maxWidth="md" sx={{ py: 8, display: 'flex', justifyContent: 'center' }}>
+      <Box component="main" sx={{ minHeight: 'calc(100vh - 64px)', bgcolor: 'background.default', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
         <CircularProgress />
-      </Container>
+      </Box>
     );
   }
 
   if (error || !thread) {
     return (
-      <Container maxWidth="md" sx={{ py: 8 }}>
-        <Typography variant="h5" color="error">{error || 'Digest not found'}</Typography>
-        <Button startIcon={<ArrowBackIcon />} onClick={() => router.push('/threads')} sx={{ mt: 2 }}>
-          Back to Discussions
-        </Button>
-      </Container>
+      <Box component="main" sx={{ minHeight: 'calc(100vh - 64px)', bgcolor: 'background.default' }}>
+        <Container maxWidth="md" sx={{ py: { xs: 2.5, md: 4 } }}>
+          <Typography variant="h5" color="error">{error || 'Digest not found'}</Typography>
+          <Button startIcon={<ArrowBackIcon />} onClick={() => router.push('/threads')} sx={{ mt: 2 }}>
+            Back to Discussions
+          </Button>
+        </Container>
+      </Box>
     );
   }
 
@@ -270,7 +272,8 @@ export default function DigestPage() {
     : (isTranslated && translatedContent ? translatedContent.content : history?.content);
 
   return (
-    <Container maxWidth="md" sx={{ py: 4 }}>
+    <Box component="main" sx={{ minHeight: 'calc(100vh - 64px)', bgcolor: 'background.default' }}>
+    <Container maxWidth="md" sx={{ py: { xs: 2.5, md: 4 }, px: { xs: 2, md: 3 } }}>
       <Button 
         startIcon={<ArrowBackIcon />} 
         onClick={() => router.push('/threads')} 
@@ -280,7 +283,7 @@ export default function DigestPage() {
         Back to Discussions
       </Button>
       
-      <Paper elevation={2} sx={{ p: 4, mb: 4, borderRadius: 2 }}>
+      <Paper elevation={0} sx={{ p: { xs: 2, sm: 4 }, mb: 4, borderRadius: 3, border: 1, borderColor: 'divider', bgcolor: 'background.paper' }}>
         <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 3 }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
             <Avatar 
@@ -392,7 +395,7 @@ export default function DigestPage() {
 
       {/* Main Reply Box */}
       {user && !isDigest && (
-        <Paper elevation={1} sx={{ p: 3, mb: 4, borderRadius: 2 }}>
+        <Paper elevation={0} sx={{ p: 3, mb: 4, borderRadius: 3, border: 1, borderColor: 'divider', bgcolor: 'background.paper' }}>
           <Typography variant="subtitle1" fontWeight="bold" sx={{ mb: 2 }}>Add a Comment</Typography>
           <TextField 
             fullWidth 
@@ -498,5 +501,6 @@ export default function DigestPage() {
         </DialogActions>
       </Dialog>
     </Container>
+    </Box>
   );
 }
