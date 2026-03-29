@@ -12,6 +12,7 @@ import {
   Tooltip,
   Drawer,
   Stack,
+  Avatar,
 } from '@mui/material';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -92,8 +93,14 @@ export default function Navbar() {
     user ? (
       <>
         <Tooltip title="Profile">
-          <IconButton component={Link} href={`/user/${user.id}/profile`} color="inherit" onClick={closeMobileMenu}>
-            <AccountCircleIcon />
+          <IconButton component={Link} href={`/user/${user.id}/profile`} color="inherit" onClick={closeMobileMenu} sx={{ p: 0.5 }}>
+            <Avatar
+              src={user.avatar || undefined}
+              alt={user.username || 'Profile'}
+              sx={{ width: 32, height: 32 }}
+            >
+              {!user.avatar && <AccountCircleIcon fontSize="small" />}
+            </Avatar>
           </IconButton>
         </Tooltip>
         <Button
