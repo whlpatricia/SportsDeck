@@ -326,7 +326,7 @@ export default function ThreadsPage() {
                  By {thread.author?.username}
               </Typography>
               
-              {thread.tags?.map((tag: any) => (
+              {thread.tags?.filter((tag: any) => !(thread.match && tag.name.toLowerCase() === 'match')).map((tag: any) => (
                 <Chip 
                   key={tag.id} 
                   label={tag.name} 

@@ -377,9 +377,12 @@ export default function ThreadDetailPage() {
         )}
 
         <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mb: 3 }}>
-          {thread.tags?.map((tag: any) => (
+          {thread.tags?.filter((tag: any) => !(thread.match && tag.name.toLowerCase() === 'match')).map((tag: any) => (
             <Chip key={tag.id} label={tag.name} variant="outlined" />
           ))}
+          {thread.match && (
+            <Chip label="Match" size="small" color="info" variant="outlined" />
+          )}
         </Box>
 
         <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mb: 2 }}>
