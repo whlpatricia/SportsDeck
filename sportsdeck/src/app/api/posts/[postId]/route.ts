@@ -4,7 +4,7 @@ import { getAuthUser } from "@/lib/authHelper";
 import { checkString } from "@/lib/checkType";
 import { createPost } from "@/lib/prismaUtil";
 import { useGeminiToModerate, getPostSentiment } from "@/lib/GeminiUtils";
-import { Prisma } from "@prisma/client";
+import { Prisma } from "../../../../../prisma/generated";
 import { isMatchThreadOpen } from "@/lib/matchThreadWindow";
 
 async function handleSentiment(
@@ -65,9 +65,9 @@ async function handleSentiment(
     include: { author: { select: { favoriteTeamId: true } } }
   });
 
-  const overallScores = allPosts.map(p => p.sentiment as number);
-  const homeScores = allPosts.filter(p => p.author.favoriteTeamId === homeTeamId).map(p => p.sentiment as number);
-  const awayScores = allPosts.filter(p => p.author.favoriteTeamId === awayTeamId).map(p => p.sentiment as number);
+  const overallScores = allPosts.map((p: any) => p.sentiment as number);
+  const homeScores = allPosts.filter((p: any) => p.author.favoriteTeamId === homeTeamId).map((p: any) => p.sentiment as number);
+  const awayScores = allPosts.filter((p: any) => p.author.favoriteTeamId === awayTeamId).map((p: any) => p.sentiment as number);
 
   const avg = (scores: number[]) => scores.length > 0 ? scores.reduce((a, b) => a + b, 0) / scores.length : 0;
   const label = (score: number) => {
@@ -210,7 +210,7 @@ export async function POST(
             title: null,
             content: content,
             parentId: postId
-        }, tx)
+        }, tx) as any;
 
         // do nothing if moderation failed or not toxic
         if (toxicity_score && Number(toxicity_score) > 6) {
@@ -226,7 +226,7 @@ export async function POST(
             createdComment = await tx.post.update({
                 where: { id: createdComment.id },
                 data: { isModerated: true }
-            })
+            }) as any;
         };
 
         // Trigger sentiment analysis only if it is a reply to something in a thread

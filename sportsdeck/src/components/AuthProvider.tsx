@@ -12,11 +12,12 @@ interface AuthContextType {
   unfollowUser: (targetId: number) => void;
   authFetch: (url: string, options?: RequestInit) => Promise<Response>;
   loading: boolean;
+  googleClientId: string;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-export function AuthProvider({ children }: { children: ReactNode }) {
+export function AuthProvider({ children, googleClientId }: { children: ReactNode, googleClientId: string }) {
   const [user, setUser] = useState<any | null>(null);
   const [followingIds, setFollowingIds] = useState<Set<number>>(new Set());
   const [loading, setLoading] = useState(true);
@@ -106,11 +107,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return updateTokenIfRefreshed(res);
   };
 
-  const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || "";
+  if (!googleClientId) {
+    return (
+      <AuthContext.Provider value={{ user, followingIds, login, logout, followUser, unfollowUser, authFetch, loading, googleClientId }}>
+        {children}
+      </AuthContext.Provider>
+    );
+  }
 
   return (
-    <GoogleOAuthProvider clientId={clientId}>
-      <AuthContext.Provider value={{ user, followingIds, login, logout, followUser, unfollowUser, authFetch, loading }}>
+    <GoogleOAuthProvider clientId={googleClientId}>
+      <AuthContext.Provider value={{ user, followingIds, login, logout, followUser, unfollowUser, authFetch, loading, googleClientId }}>
         {children}
       </AuthContext.Provider>
     </GoogleOAuthProvider>

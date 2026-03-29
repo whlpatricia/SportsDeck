@@ -12,13 +12,18 @@ import { useAuth } from '@/components/AuthProvider';
 
 export default function SignupPage() {
   const router = useRouter();
-  const { login } = useAuth();
+  const { login, googleClientId } = useAuth();
+  const [isMounted, setIsMounted] = useState(false);
   const [formData, setFormData] = useState({
     username: '',
     email: '',
     password: '',
     confirmPassword: '',
   });
+
+  React.useEffect(() => {
+    setIsMounted(true);
+  }, []);
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -104,13 +109,17 @@ export default function SignupPage() {
           {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
 
           <Box sx={{ mb: 3, display: 'flex', justifyContent: 'center' }}>
-            <GoogleLogin 
-              onSuccess={handleGoogleSuccess} 
-              onError={() => setError('Google Sign Up Failed')}
-              useOneTap
-              theme="filled_blue"
-              shape="pill"
-            />
+            {(isMounted && googleClientId) ? (
+              <GoogleLogin 
+                onSuccess={handleGoogleSuccess} 
+                onError={() => setError('Google Sign Up Failed')}
+                useOneTap
+                theme="filled_blue"
+                shape="pill"
+              />
+            ) : (
+              <Typography variant="caption" color="text.secondary">Google Sign Up Unavailable</Typography>
+            )}
           </Box>
 
           <Divider sx={{ mb: 3 }}>

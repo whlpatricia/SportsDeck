@@ -1,5 +1,5 @@
 import { prisma } from "../../../../prisma/db";
-import { Prisma } from "../../../../prisma/generated/client";
+import { Prisma } from "../../../../prisma/generated";
 import { NextRequest, NextResponse } from "next/server";
 
 const DEFAULT_PAGE_SIZE = 10;

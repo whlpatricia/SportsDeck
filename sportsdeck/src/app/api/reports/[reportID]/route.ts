@@ -4,7 +4,7 @@ import { getAuthUser } from "@/lib/authHelper";
 import { useGeminiToModerate } from "@/lib/GeminiUtils";
 
 type Params = {
-    params: { reportID: string };
+    params: Promise<{ reportID: string }>;
 };
 
 interface ModerationResult {

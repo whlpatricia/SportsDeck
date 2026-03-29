@@ -176,12 +176,12 @@ export default function AdminReportsPage() {
         <Table>
           <TableHead sx={{ bgcolor: 'action.hover' }}>
             <TableRow>
-              <TableCell fontWeight="bold">Post ID</TableCell>
-              <TableCell fontWeight="bold">Author</TableCell>
-              <TableCell fontWeight="bold">Report Count</TableCell>
-              <TableCell fontWeight="bold">AI Score</TableCell>
-              <TableCell fontWeight="bold">AI Verdict</TableCell>
-              <TableCell fontWeight="bold" align="right">Actions</TableCell>
+              <TableCell sx={{ fontWeight: 'bold' }}>Post ID</TableCell>
+              <TableCell sx={{ fontWeight: 'bold' }}>Author</TableCell>
+              <TableCell sx={{ fontWeight: 'bold' }}>Report Count</TableCell>
+              <TableCell sx={{ fontWeight: 'bold' }}>AI Score</TableCell>
+              <TableCell sx={{ fontWeight: 'bold' }}>AI Verdict</TableCell>
+              <TableCell sx={{ fontWeight: 'bold' }} align="right">Actions</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>

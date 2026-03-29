@@ -168,12 +168,12 @@ function FeedItem({ item }: { item: any }) {
       }}
     >
       <Grid container wrap="nowrap" spacing={2}>
-        <Grid item sx={{ flexShrink: 0 }}>
+        <Grid sx={{ flexShrink: 0 }}>
           <Avatar src={author?.avatar} sx={{ width: 48, height: 48 }} onClick={(e) => { e.stopPropagation(); router.push(`/user/${author.id}/profile`); }}>
             {author?.username?.charAt(0).toUpperCase()}
           </Avatar>
         </Grid>
-        <Grid item xs zeroMinWidth>
+        <Grid size={{ xs: 'grow' }}>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 0.5 }}>
             <Typography variant="subtitle2" fontWeight="bold" noWrap sx={{ '&:hover': { color: 'primary.main' } }} onClick={(e) => { e.stopPropagation(); router.push(`/user/${author.id}/profile`); }}>
               {author?.username}

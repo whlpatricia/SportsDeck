@@ -1,6 +1,6 @@
 import { prisma } from "../../prisma/db";
 import { PostCreationData } from "@/types";
-import { Prisma } from "@prisma/client";
+import { Prisma } from "../../prisma/generated";
 
 export async function createPost(
     data: PostCreationData,

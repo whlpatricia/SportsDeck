@@ -61,7 +61,7 @@ export interface User {
   posts?: Post[];
 }
 
-export interface UserProfileResponse extends Omit<User, 'password' | 'googleId' | 'email'> {
+export interface UserProfileResponse extends Omit<User, 'password' | 'googleId' | 'email' | 'followers' | 'following'> {
   followers: Partial<User>[];
   following: Partial<User>[];
 }
@@ -93,7 +93,7 @@ export interface UserProfileContentItem {
 
 export interface UserProfileCounts {
   following: number;
-  followedBy: number;
+  followers: number;
 }
 
 export interface UserProfilePageData extends Omit<User, 'email' | 'password' | 'googleId' | 'followers' | 'following' | 'posts'> {

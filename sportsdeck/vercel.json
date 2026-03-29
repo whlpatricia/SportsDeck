@@ -1,0 +1,16 @@
+{
+  "crons": [
+    {
+      "path": "/api/cron/sync-pl",
+      "schedule": "*/5 * * * *"
+    },
+    {
+      "path": "/api/cron/sync-threads",
+      "schedule": "*/5 * * * *"
+    },
+    {
+      "path": "/api/cron/sync-digest",
+      "schedule": "0 0 * * *"
+    }
+  ]
+}

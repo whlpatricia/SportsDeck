@@ -192,16 +192,13 @@ export async function POST(request: Request) {
         }
       }
 
-      // Required FK cycle: DiscussionThread.mainPostId -> Post.id and Post.threadId -> DiscussionThread.id.
-      // Defer FK checks so both records can be created and linked in one transaction.
-      await tx.$executeRawUnsafe("PRAGMA defer_foreign_keys = ON");
-
-      const tempMainPostId = -((Date.now() % 2000000000) + 1);
+      // PostgreSQL: bypass constraints for circular dependency
+      await tx.$executeRawUnsafe("SET session_replication_role = 'replica';");
 
       const createdThread = await tx.discussionThread.create({
         data: {
           authorId: Number(authorId),
-          mainPostId: tempMainPostId,
+          mainPostId: -(Date.now() % 1000000000), // Unique negative placeholder
           ...(teamId && {teamId: Number(teamId)}),
           ...(matchId && {matchId: Number(matchId)}),
           ...(tagIds.length > 0
@@ -248,6 +245,9 @@ export async function POST(request: Request) {
         data: { mainPostId: mainPost.id },
         include: { tags: true }
       });
+
+      // Restore normal constraint checking
+      await tx.$executeRawUnsafe("SET session_replication_role = 'origin';");
 
       return updatedThread;
     });

@@ -72,7 +72,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ userId: 
     ...(pageSizeParam && Number(pageSizeParam) > 0 && { pageSize: Number(pageSizeParam) }),
   });
 
-  const content = posts.data.map((post) => ({
+  const content = (posts.data as any[]).map((post) => ({
     kind: post.parentId ? "reply" : "post",
     post,
     parentPost: post.parentPost ?? null,

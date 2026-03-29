@@ -48,18 +48,15 @@ export class MatchThreadService {
       const threadTitle = `${match.homeTeam.name} vs ${match.awayTeam.name} - ${new Date(match.matchDate).toLocaleDateString()}`;
       
       await prisma.$transaction(async (tx) => {
-        // Required FK cycle: DiscussionThread.mainPostId -> Post.id and Post.threadId -> DiscussionThread.id.
-        // Defer FK checks so both records can be created and linked in one transaction.
-        await tx.$executeRawUnsafe("PRAGMA defer_foreign_keys = ON");
-
-        const tempMainPostId = -((Date.now() % 2000000000) + 1);
+        // PostgreSQL: bypass constraints for circular dependency
+        await tx.$executeRawUnsafe("SET session_replication_role = 'replica';");
 
         // Create the Thread
         const thread = await tx.discussionThread.create({
           data: {
             authorId: SYSTEM_AUTHOR_ID,
             matchId: match.id,
-            mainPostId: tempMainPostId,
+            mainPostId: -match.id, // Unique negative placeholder
             tags: {
               connect: { id: matchTag.id }
             }
@@ -88,6 +85,9 @@ export class MatchThreadService {
           where: { id: thread.id },
           data: { mainPostId: post.id }
         });
+
+        // Restore normal constraint checking
+        await tx.$executeRawUnsafe("SET session_replication_role = 'origin';");
       });
 
       createdCount++;

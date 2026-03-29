@@ -97,7 +97,7 @@ export default function UserConnectionListPageClient({
         ]);
 
         const profilePayload = (await profileResponse.json()) as ProfileResponse | { error?: string };
-        const listPayload = (await listResponse.json()) as Record<ConnectionListType, UserListResponse> | { error?: string };
+        const listPayload = (await listResponse.json()) as any;
 
         if (!profileResponse.ok || !('user' in profilePayload)) {
           throw new Error(('error' in profilePayload && profilePayload.error) || 'Failed to load user list');
@@ -109,9 +109,10 @@ export default function UserConnectionListPageClient({
 
         if (active) {
           setProfile(profilePayload.user);
-          setUsers(listPayload[listType].data);
-          setPage(listPayload[listType].pagination.page);
-          setHasMore(listPayload[listType].pagination.page < listPayload[listType].pagination.totalPages);
+          const data = listPayload[listType];
+          setUsers(data.data);
+          setPage(data.pagination.page);
+          setHasMore(data.pagination.page < data.pagination.totalPages);
         }
       } catch (err) {
         if (active) {
@@ -142,15 +143,16 @@ export default function UserConnectionListPageClient({
       const response = await fetch(`/api/user/${userId}/${listType}?page=${nextPage}&pageSize=10`, {
         cache: 'no-store',
       });
-      const payload = (await response.json()) as Record<ConnectionListType, UserListResponse> | { error?: string };
+      const payload = (await response.json()) as any;
 
       if (!response.ok || !(listType in payload)) {
         throw new Error(('error' in payload && payload.error) || 'Failed to load user list');
       }
 
-      setUsers((currentUsers) => [...currentUsers, ...payload[listType].data]);
-      setPage(payload[listType].pagination.page);
-      setHasMore(payload[listType].pagination.page < payload[listType].pagination.totalPages);
+      const data = payload[listType];
+      setUsers((currentUsers) => [...currentUsers, ...data.data]);
+      setPage(data.pagination.page);
+      setHasMore(data.pagination.page < data.pagination.totalPages);
     } catch (err) {
       setError((currentError) => currentError ?? (err instanceof Error ? err.message : 'Failed to load user list'));
     } finally {
@@ -231,7 +233,7 @@ export default function UserConnectionListPageClient({
                 ...currentProfile,
                 _count: {
                   ...currentProfile._count,
-                  followedBy: Math.max(0, (currentProfile._count?.followedBy ?? 0) - 1),
+                  followers: Math.max(0, (currentProfile._count?.followers ?? 0) - 1),
                 },
               }
             : currentProfile,
