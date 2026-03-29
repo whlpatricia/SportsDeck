@@ -20,7 +20,6 @@ import SportsSoccerIcon from '@mui/icons-material/SportsSoccer';
 import LightModeIcon from '@mui/icons-material/LightMode';
 import DarkModeIcon from '@mui/icons-material/DarkMode';
 import LogoutIcon from '@mui/icons-material/Logout';
-import AccountCircleIcon from '@mui/icons-material/AccountCircle';
 import MenuIcon from '@mui/icons-material/Menu';
 import { useColorMode } from '@/components/ThemeRegistry/ThemeRegistry';
 import { useAuth } from '@/components/AuthProvider';
@@ -97,9 +96,9 @@ export default function Navbar() {
             <Avatar
               src={user.avatar || undefined}
               alt={user.username || 'Profile'}
-              sx={{ width: 32, height: 32 }}
+              sx={{ width: 32, height: 32, bgcolor: 'primary.main', color: 'primary.contrastText', fontSize: '0.875rem', fontWeight: 700 }}
             >
-              {!user.avatar && <AccountCircleIcon fontSize="small" />}
+              {(user.username?.charAt(0) ?? 'U').toUpperCase()}
             </Avatar>
           </IconButton>
         </Tooltip>

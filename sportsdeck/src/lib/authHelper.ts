@@ -22,6 +22,82 @@ export function generateRefreshToken(payload: any) {
     return jwt.sign(payload, JWT_REFRESH_SECRET, { expiresIn: '7d' });
 }
 
+export async function getOptionalAuthUser(req: Request) {
+  const authHeader = req.headers.get("Authorization");
+  if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    return { user: null };
+  }
+  const token = authHeader.split(" ")[1];
+  try {
+    const decodedToken = jwt.verify(token, JWT_SECRET!) as any;
+    return { user: decodedToken };
+  } catch {
+    return { user: null };
+  }
+}
+
+export function buildPostVisibilityWhere(
+  requestingUser: { userId: number; role: string } | null
+) {
+  // Admins see everything except hard-deleted posts
+  if (requestingUser?.role === "admin") {
+    return { isDeleted: false };
+  }
+  // Authenticated regular users: hidden or moderated posts are only visible if
+  // the requesting user is the author
+  if (requestingUser) {
+    return {
+      isDeleted: false,
+      AND: [
+        { OR: [{ isHidden: false }, { authorId: requestingUser.userId }] },
+        { OR: [{ isModerated: false }, { authorId: requestingUser.userId }] },
+      ],
+    };
+  }
+  // Unauthenticated: only fully public posts
+  return { isDeleted: false, isHidden: false, isModerated: false };
+}
+
+export function sanitizePost(
+  post: any,
+  requestingUser: { userId: number; role: string } | null
+): any {
+  if (!post) return post;
+
+  const { isDeleted, isHidden, isModerated, ...rest } = post;
+
+  const isAdminOrAuthor =
+    requestingUser?.role === "admin" ||
+    requestingUser?.userId === post.authorId;
+
+  const result: any = { ...rest };
+
+  if (isAdminOrAuthor) {
+    result.isHidden = isHidden;
+    result.isModerated = isModerated;
+  }
+
+  // Recursively sanitize nested post relations
+  if (result.parentPost !== undefined) {
+    result.parentPost = result.parentPost
+      ? sanitizePost(result.parentPost, requestingUser)
+      : null;
+  }
+  if (Array.isArray(result.comments)) {
+    result.comments = result.comments.map((c: any) =>
+      sanitizePost(c, requestingUser)
+    );
+  }
+  if (result.thread?.mainPost !== undefined) {
+    result.thread = {
+      ...result.thread,
+      mainPost: sanitizePost(result.thread.mainPost, requestingUser),
+    };
+  }
+
+  return result;
+}
+
 export async function getAuthUser(req: Request) {
   const authHeader = req.headers.get("Authorization");
   if (!authHeader || !authHeader.startsWith("Bearer ")) {

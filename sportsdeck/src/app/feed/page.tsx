@@ -172,15 +172,20 @@ function FeedItem({ item }: { item: any }) {
     >
       <Grid container wrap="nowrap" spacing={2}>
         <Grid sx={{ flexShrink: 0 }}>
-          <Avatar src={author?.avatar} sx={{ width: 48, height: 48 }} onClick={(e) => { e.stopPropagation(); router.push(`/user/${author.id}/profile`); }}>
-            {author?.username?.charAt(0).toUpperCase()}
+          <Avatar src={author?.avatar} sx={{ width: 48, height: 48, bgcolor: 'primary.main', color: 'primary.contrastText', fontWeight: 700 }} onClick={(e) => { e.stopPropagation(); router.push(`/user/${author.id}/profile`); }}>
+            {(author?.username?.charAt(0) ?? '?').toUpperCase()}
           </Avatar>
         </Grid>
         <Grid size={{ xs: 'grow' }}>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 0.5 }}>
-            <Typography variant="subtitle2" fontWeight="bold" noWrap sx={{ '&:hover': { color: 'primary.main' } }} onClick={(e) => { e.stopPropagation(); router.push(`/user/${author.id}/profile`); }}>
-              {author?.username}
-            </Typography>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, minWidth: 0 }}>
+              <Typography variant="subtitle2" fontWeight="bold" noWrap sx={{ '&:hover': { color: 'primary.main' } }} onClick={(e) => { e.stopPropagation(); router.push(`/user/${author.id}/profile`); }}>
+                {author?.username}
+              </Typography>
+              {item.isModerated && (
+                <Chip label="Moderated" color="error" size="small" sx={{ fontWeight: 700, fontSize: '0.7rem', height: 20, flexShrink: 0 }} />
+              )}
+            </Box>
             <Typography variant="caption" color="text.secondary" sx={{ flexShrink: 0, ml: 1 }}>{formatDate(item.createdAt)}</Typography>
           </Box>
           {title && (
@@ -258,7 +263,7 @@ function InteractionItem({ interaction }: { interaction: any }) {
   const history = interaction.history?.[0];
   return (
     <Box onClick={() => router.push(`/threads/${interaction.threadId}#post-${interaction.id}`)} sx={{ display: 'flex', gap: 1.5, cursor: 'pointer', '&:hover .interaction-user': { color: 'primary.main' }}}>
-      <Avatar src={interaction.author.avatar} sx={{ width: 32, height: 32, flexShrink: 0 }}>{interaction.author.username.charAt(0)}</Avatar>
+      <Avatar src={interaction.author.avatar} sx={{ width: 32, height: 32, flexShrink: 0, bgcolor: 'primary.main', color: 'primary.contrastText', fontSize: '0.875rem', fontWeight: 700 }}>{(interaction.author.username?.charAt(0) ?? '?').toUpperCase()}</Avatar>
       <Box sx={{ minWidth: 0 }}>
         <Typography variant="body2" className="interaction-user" fontWeight="bold" noWrap sx={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{interaction.author.username}</Typography>
         <Typography variant="caption" color="text.secondary" sx={{ display: '-webkit-box', WebkitLineClamp: 1, WebkitBoxOrient: 'vertical', overflow: 'hidden', textOverflow: 'ellipsis' }}>{history?.content}</Typography>

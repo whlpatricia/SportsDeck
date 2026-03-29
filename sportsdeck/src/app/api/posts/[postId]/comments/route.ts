@@ -1,5 +1,6 @@
 import paginatedFindMany from "@/lib/pagination";
 import { NextRequest, NextResponse } from "next/server";
+import { getOptionalAuthUser, buildPostVisibilityWhere, sanitizePost } from "@/lib/authHelper";
 
 export async function GET(
     request: NextRequest,
@@ -11,6 +12,8 @@ export async function GET(
         return NextResponse.json({ error: "Invalid post id" }, { status: 400 });
     }
 
+    const { user: requestingUser } = await getOptionalAuthUser(request);
+
     const searchParams = request.nextUrl.searchParams;
     const pageParam = searchParams.get("page");
     const pageSizeParam = searchParams.get("pageSize");
@@ -20,8 +23,7 @@ export async function GET(
             modelName: "Post",
             where: {
                 parentId: postId,
-                isHidden: false,
-                isDeleted: false,
+                ...buildPostVisibilityWhere(requestingUser),
             },
             orderBy: {
                 createdAt: "desc"
@@ -59,7 +61,10 @@ export async function GET(
             ...(pageSizeParam && Number(pageSizeParam) > 0 && { pageSize: Number(pageSizeParam) }),
         });
 
-        return NextResponse.json(comments);
+        return NextResponse.json({
+            ...comments,
+            data: (comments.data as any[]).map((p) => sanitizePost(p, requestingUser)),
+        });
 
     } catch (error) {
         console.error("Error fetching comments:", error);

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "../../../../prisma/db";
-import { getAuthUser } from "@/lib/authHelper";
+import { getAuthUser, sanitizePost } from "@/lib/authHelper";
 import { checkPost, checkString } from "@/lib/checkType";
 import { useGeminiToModerate } from "@/lib/GeminiUtils";
 
@@ -149,7 +149,7 @@ export async function GET(req: NextRequest) {
 
         // Build moderation queue using precomputed AI score
         const queue = Object.entries(grouped).map(([, postReports]) => {
-            const post = postReports[0].post!;
+            const post = sanitizePost(postReports[0].post!, user);
             return {
                 post,
                 reportCount: postReports.length,
@@ -204,10 +204,10 @@ export async function PATCH(req: Request) {
                 data: { status: "approved" },
             });
 
-            // Hide the post
+            // Mark the post as moderated (visible only to admin and author)
             await prisma.post.update({
                 where: { id: Number(postId) },
-                data: { isHidden: true },
+                data: { isModerated: true },
             });
         } else {
             // Mark all pending reports for this post as dismissed

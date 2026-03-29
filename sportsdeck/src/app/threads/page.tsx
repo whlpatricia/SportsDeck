@@ -268,8 +268,12 @@ export default function ThreadsPage() {
                alt={thread.author?.username}
                sx={{ 
                  width: 40, 
-                 height: 40, 
-                 border: isDigest ? '2px solid primary.main' : 'none',
+                 height: 40,
+                 bgcolor: 'primary.main',
+                 color: 'primary.contrastText',
+                 fontWeight: 700,
+                 border: isDigest ? '2px solid' : 'none',
+                 borderColor: 'primary.main',
                  cursor: 'pointer'
                }}
                onClick={(e) => {
@@ -277,7 +281,7 @@ export default function ThreadsPage() {
                  router.push(`/user/${thread.authorId}/profile`);
                }}
              >
-               {thread.author?.username?.charAt(0).toUpperCase()}
+               {(thread.author?.username?.charAt(0) ?? '?').toUpperCase()}
              </Avatar>
           </Tooltip>
           

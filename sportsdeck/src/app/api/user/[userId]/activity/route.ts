@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "../../../../../../prisma/db";
-import { getUserIdFromParams } from "@/lib/authHelper";
+import { getUserIdFromParams, getOptionalAuthUser } from "@/lib/authHelper";
 
 const MAX_RANGE_DAYS = 30;
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -8,6 +8,10 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 export async function GET(req: Request, { params }: { params: Promise<{ userId: string }> }) {
   const { id, error } = await getUserIdFromParams(params);
   if (error || id === undefined) return error;
+
+  const { user: requestingUser } = await getOptionalAuthUser(req);
+  const isOwnerOrAdmin =
+    requestingUser?.role === "admin" || requestingUser?.userId === id;
 
   const url = new URL(req.url);
   const daysRaw = url.searchParams.get("days");
@@ -35,8 +39,8 @@ export async function GET(req: Request, { params }: { params: Promise<{ userId: 
   const posts = await prisma.post.findMany({
     where: {
       authorId: id,
-      isHidden: false,
       isDeleted: false,
+      ...(!isOwnerOrAdmin && { isHidden: false, isModerated: false }),
       createdAt: {
         gte: start,
         lt: endExclusive

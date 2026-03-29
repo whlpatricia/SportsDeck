@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "../../../../../prisma/db";
-import { getAuthUser } from "@/lib/authHelper";
+import { getAuthUser, sanitizePost } from "@/lib/authHelper";
 import { useGeminiToModerate } from "@/lib/GeminiUtils";
 
 type Params = {
@@ -44,7 +44,12 @@ export async function GET(req: Request, { params }: Params) {
             return NextResponse.json({ error: "Report not found" }, { status: 404 });
         }
 
-        return NextResponse.json({ report });
+        return NextResponse.json({
+            report: {
+                ...report,
+                post: report.post ? sanitizePost(report.post, user) : null,
+            },
+        });
     } catch (err) {
         console.error("Report GET error:", err);
         return NextResponse.json({ error: "Failed to fetch report" }, { status: 500 });
@@ -98,7 +103,7 @@ export async function PATCH(req: Request, { params }: Params) {
             if (updatedReport.postId) {
                 await prisma.post.update({
                     where: { id: updatedReport.postId },
-                    data: { isHidden: true },
+                    data: { isModerated: true },
                 });
             }
         } else {

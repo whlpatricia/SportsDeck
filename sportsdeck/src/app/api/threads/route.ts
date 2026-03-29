@@ -2,7 +2,7 @@ import { prisma } from "../../../../prisma/db";
 import { NextRequest, NextResponse } from "next/server";
 import paginatedFindMany from "@/lib/pagination";
 import { checkAuthor, checkTeam, checkMatch, checkTags } from "@/lib/checkType";
-import { getAuthUser } from "@/lib/authHelper";
+import { getAuthUser, getOptionalAuthUser, buildPostVisibilityWhere, sanitizePost } from "@/lib/authHelper";
 
 export async function GET(request: NextRequest) {
   const params = request.nextUrl.searchParams;
@@ -34,6 +34,31 @@ export async function GET(request: NextRequest) {
   const dateFromParam = params.get("dateFrom");
   const dateToParam = params.get("dateTo");
 
+  const { user: requestingUser } = await getOptionalAuthUser(request);
+
+  // Build mainPost where clause once to avoid duplicate-key override bugs
+  const mainPostWhere: Record<string, any> = {
+    ...buildPostVisibilityWhere(requestingUser),
+    ...(queryParam
+      ? {
+          history: {
+            some: {
+              OR: [
+                { title: { contains: queryParam } },
+                { content: { contains: queryParam } },
+              ],
+            },
+          },
+        }
+      : titleParam
+      ? {
+          history: {
+            some: { title: { contains: titleParam } },
+          },
+        }
+      : {}),
+  };
+
   const threads = await paginatedFindMany({
     modelName: "DiscussionThread",
     orderBy: { createdAt: "desc" },
@@ -55,10 +80,7 @@ export async function GET(request: NextRequest) {
       },
     },
     where: {
-      mainPost: {
-        isDeleted: false,
-        isHidden: false,
-      },
+      mainPost: mainPostWhere,
       ...(authorIdParam && {authorId: authorIdParam}),
       ...(teamIdParam && {teamId: teamIdParam}),
       ...(matchIdParam && {matchId: matchIdParam}),
@@ -88,29 +110,6 @@ export async function GET(request: NextRequest) {
           }
         ]
       }),
-      ...(titleParam && {
-        mainPost: {
-          history: {
-            some: {
-              title: {
-                contains: titleParam,
-              },
-            },
-          },
-        },
-      }),
-      ...(queryParam && {
-        mainPost: {
-          history: {
-            some: {
-              OR: [
-                { title: { contains: queryParam } },
-                { content: { contains: queryParam } },
-              ],
-            },
-          },
-        },
-      }),
       ...(tagIds.length > 0 && {
         AND: tagIds.map((tagId) => ({ tags: { some: { id: tagId } } })),
       }),
@@ -128,7 +127,16 @@ export async function GET(request: NextRequest) {
     ...(pageParam && Number(pageParam) > 0 && { page: Number(pageParam) }),
     ...(pageSizeParam && Number(pageSizeParam) > 0 && { pageSize: Number(pageSizeParam) }),
   })
-  return NextResponse.json({ threads });
+  const sanitizedThreads = {
+    ...threads,
+    data: (threads.data as any[]).map((thread) => ({
+      ...thread,
+      mainPost: thread.mainPost
+        ? sanitizePost(thread.mainPost, requestingUser)
+        : null,
+    })),
+  };
+  return NextResponse.json({ threads: sanitizedThreads });
 }
 
 export async function POST(request: Request) {

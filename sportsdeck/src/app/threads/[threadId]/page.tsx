@@ -48,7 +48,7 @@ const renderSentimentIcon = (sentiment: string | null) => {
 export default function ThreadDetailPage() {
   const params = useParams();
   const router = useRouter();
-  const { user } = useAuth();
+  const { user, authFetch } = useAuth();
   const threadId = params.threadId;
 
   const [thread, setThread] = useState<any>(null);
@@ -113,7 +113,7 @@ export default function ThreadDetailPage() {
 
   const fetchThread = async () => {
     try {
-      const res = await fetch(`/api/threads/${threadId}`);
+      const res = await authFetch(`/api/threads/${threadId}`);
       const data = await res.json();
       
       if (!res.ok) {
@@ -300,10 +300,10 @@ export default function ThreadDetailPage() {
             <Avatar 
               src={author?.avatar} 
               alt={author?.username} 
-              sx={{ width: 56, height: 56, cursor: 'pointer' }}
+              sx={{ width: 56, height: 56, bgcolor: 'primary.main', color: 'primary.contrastText', fontSize: '1.25rem', fontWeight: 700, cursor: 'pointer' }}
               onClick={() => router.push(`/user/${mainPost.authorId}/profile`)}
             >
-              {author?.username?.charAt(0).toUpperCase()}
+              {(author?.username?.charAt(0) ?? '?').toUpperCase()}
             </Avatar>
             <Box sx={{ minWidth: 0 }}>
               <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 1 }}>
@@ -320,8 +320,8 @@ export default function ThreadDetailPage() {
                 </Typography>
                 <FollowButton targetUserId={mainPost.authorId} />
               </Box>
-              <Box sx={{ display: 'flex', alignItems: 'center', color: 'text.secondary' }}>
-                <AccessTimeIcon sx={{ fontSize: 16, mr: 0.5 }} />
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, color: 'text.secondary', flexWrap: 'wrap' }}>
+                <AccessTimeIcon sx={{ fontSize: 16 }} />
                 <Typography variant="caption">
                   {formatDate(mainPost.createdAt)}
                 </Typography>
@@ -345,7 +345,11 @@ export default function ThreadDetailPage() {
             </Box>
           )}
 
-          {!isOwner && user && (
+          {mainPost.isModerated ? (
+            <Box sx={{ flexShrink: 0 }}>
+              <Chip label="Moderated" color="error" size="small" sx={{ fontWeight: 700, fontSize: '0.7rem', height: 20 }} />
+            </Box>
+          ) : (!isOwner && user && (
             <Box sx={{ flexShrink: 0 }}>
               <Tooltip title="Report Post">
                 <IconButton onClick={() => setReportModalOpen(true)} color="error">
@@ -353,7 +357,7 @@ export default function ThreadDetailPage() {
                 </IconButton>
               </Tooltip>
             </Box>
-          )}
+          ))}
         </Box>
 
         <Typography variant="h4" fontWeight="bold" gutterBottom sx={{ fontSize: { xs: '1.6rem', sm: '2.125rem' } }}>

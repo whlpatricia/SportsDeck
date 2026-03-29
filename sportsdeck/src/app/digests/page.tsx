@@ -289,10 +289,10 @@ export default function DigestPage() {
             <Avatar 
               src={author?.avatar} 
               alt={author?.username} 
-              sx={{ width: 56, height: 56, cursor: 'pointer' }}
+              sx={{ width: 56, height: 56, bgcolor: 'primary.main', color: 'primary.contrastText', fontSize: '1.25rem', fontWeight: 700, cursor: 'pointer' }}
               onClick={() => router.push(`/user/${mainPost.authorId}/profile`)}
             >
-              {author?.username?.charAt(0).toUpperCase()}
+              {(author?.username?.charAt(0) ?? '?').toUpperCase()}
             </Avatar>
             <Box>
               <Box sx={{ display: 'flex', alignItems: 'center' }}>

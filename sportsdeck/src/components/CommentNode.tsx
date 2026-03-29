@@ -11,7 +11,7 @@ import FlagIcon from '@mui/icons-material/Flag';
 import DeleteIcon from '@mui/icons-material/Delete';
 import { 
   Box, Paper, Avatar, Typography, Button, Collapse, TextField, CircularProgress,
-  IconButton, Tooltip, Dialog, DialogTitle, DialogContent, DialogActions, Alert
+  IconButton, Tooltip, Dialog, DialogTitle, DialogContent, DialogActions, Alert, Chip
 } from '@mui/material';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/components/AuthProvider';
@@ -283,13 +283,13 @@ export default function CommentNode({
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap', flex: 1, minWidth: 0 }}>
             <Avatar 
               src={getAvatarSrc(comment.author?.avatar)} 
-              sx={{ width: 24, height: 24, fontSize: '0.8rem', cursor: 'pointer' }}
+              sx={{ width: 24, height: 24, fontSize: '0.75rem', fontWeight: 700, bgcolor: 'primary.main', color: 'primary.contrastText', cursor: 'pointer' }}
               onClick={(e) => {
                 e.stopPropagation();
                 router.push(`/user/${comment.authorId}/profile`);
               }}
             >
-              {comment.author?.username?.charAt(0).toUpperCase()}
+              {(comment.author?.username?.charAt(0) ?? '?').toUpperCase()}
             </Avatar>
             <Typography 
               variant="subtitle2" 
@@ -328,7 +328,11 @@ export default function CommentNode({
             </Box>
           )}
 
-          {!isOwner && user && (
+          {comment.isModerated ? (
+            <Box onClick={(e) => e.stopPropagation()} sx={{ flexShrink: 0 }}>
+              <Chip label="Moderated" color="error" size="small" sx={{ fontWeight: 700, fontSize: '0.7rem', height: 20 }} />
+            </Box>
+          ) : (!isOwner && user && (
             <Box onClick={(e) => e.stopPropagation()} sx={{ flexShrink: 0 }}>
               <Tooltip title="Report Comment">
                 <IconButton size="small" onClick={() => setReportModalOpen(true)} color="error">
@@ -336,7 +340,7 @@ export default function CommentNode({
                 </IconButton>
               </Tooltip>
             </Box>
-          )}
+          ))}
         </Box>
 
         {isDigest ? (

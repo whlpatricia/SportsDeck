@@ -9,6 +9,7 @@ import {
   Button,
   Card,
   CardContent,
+  Chip,
   Container,
   Dialog,
   DialogActions,
@@ -374,9 +375,14 @@ function ProfileSidebar({
             </Avatar>
 
             <Box>
-              <Typography variant="h5" fontWeight={700}>
-                {profile.username ?? `User ${profile.id}`}
-              </Typography>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
+                <Typography variant="h5" fontWeight={700}>
+                  {profile.username ?? `User ${profile.id}`}
+                </Typography>
+                {profile.isBanned && (
+                  <Chip label="Banned" color="error" size="small" sx={{ fontWeight: 700, fontSize: '0.7rem', height: 20 }} />
+                )}
+              </Box>
               <Box sx={{ display: 'none' }}>
                 {getFollowerCount(profile)} followers / {getFollowingCount(profile)} following
               </Box>
@@ -540,7 +546,7 @@ function ProfileSkeleton() {
 }
 
 export default function ProfilePageClient({ userId }: ProfilePageClientProps) {
-  const { user, login, loading: authLoading } = useAuth();
+  const { user, login, loading: authLoading, authFetch } = useAuth();
   const [profile, setProfile] = useState<UserProfilePageData | null>(null);
   const [profilePosts, setProfilePosts] = useState<UserProfileContentItem[]>([]);
   const [contentPage, setContentPage] = useState(1);
@@ -576,7 +582,7 @@ export default function ProfilePageClient({ userId }: ProfilePageClientProps) {
         fetch(`/api/user/${userId}/profile`, {
           cache: 'no-store',
         }),
-        fetch(`/api/user/${userId}/content?page=1&pageSize=10`, {
+        authFetch(`/api/user/${userId}/content?page=1&pageSize=10`, {
           cache: 'no-store',
         }),
       ]);
@@ -644,7 +650,7 @@ export default function ProfilePageClient({ userId }: ProfilePageClientProps) {
       setActivityLoading(true);
       setActivityError(null);
 
-      const response = await fetch(`/api/user/${userId}/activity?days=30`, {
+      const response = await authFetch(`/api/user/${userId}/activity?days=30`, {
         cache: 'no-store',
       });
 
@@ -681,7 +687,7 @@ export default function ProfilePageClient({ userId }: ProfilePageClientProps) {
   const reloadProfileContent = async () => {
     try {
       setError(null);
-      const response = await fetch(`/api/user/${userId}/content?page=1&pageSize=10`, {
+      const response = await authFetch(`/api/user/${userId}/content?page=1&pageSize=10`, {
         cache: 'no-store',
       });
       const payload = (await response.json()) as ContentResponse | { error?: string };
@@ -737,7 +743,7 @@ export default function ProfilePageClient({ userId }: ProfilePageClientProps) {
     try {
       setLoadingMoreContent(true);
       const nextPage = contentPage + 1;
-      const response = await fetch(`/api/user/${userId}/content?page=${nextPage}&pageSize=10`, {
+      const response = await authFetch(`/api/user/${userId}/content?page=${nextPage}&pageSize=10`, {
         cache: 'no-store',
       });
       const payload = (await response.json()) as ContentResponse | { error?: string };

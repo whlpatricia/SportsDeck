@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { 
-  Container, Typography, Box, Paper, CircularProgress, Avatar, Tooltip, Button, TextField,
+  Container, Typography, Box, Paper, CircularProgress, Avatar, Chip, Tooltip, Button, TextField,
   Dialog, DialogTitle, DialogContent, DialogActions, Collapse, IconButton, Alert
 } from '@mui/material';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
@@ -29,7 +29,7 @@ const formatDate = (dateString: string) => {
 export default function PostDetailPage() {
   const params = useParams();
   const router = useRouter();
-  const { user } = useAuth();
+  const { user, authFetch } = useAuth();
   const postId = params.postId;
 
   const [post, setPost] = useState<any>(null);
@@ -95,8 +95,8 @@ export default function PostDetailPage() {
   const fetchPostAndReplies = async () => {
     try {
       const [postRes, repliesRes] = await Promise.all([
-        fetch(`/api/posts/${postId}`),
-        fetch(`/api/posts/${postId}/comments`)
+        authFetch(`/api/posts/${postId}`),
+        authFetch(`/api/posts/${postId}/comments`)
       ]);
 
       const postData = await postRes.json();
@@ -284,10 +284,10 @@ export default function PostDetailPage() {
             <Avatar 
               src={post.author?.avatar} 
               alt={post.author?.username} 
-              sx={{ width: 48, height: 48, cursor: 'pointer' }}
+              sx={{ width: 48, height: 48, bgcolor: 'primary.main', color: 'primary.contrastText', fontSize: '1.1rem', fontWeight: 700, cursor: 'pointer' }}
               onClick={() => router.push(`/user/${post.authorId}/profile`)}
             >
-              {post.author?.username?.charAt(0).toUpperCase()}
+              {(post.author?.username?.charAt(0) ?? '?').toUpperCase()}
             </Avatar>
             <Box sx={{ minWidth: 0 }}>
               <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 1 }}>
@@ -304,8 +304,8 @@ export default function PostDetailPage() {
                 </Typography>
                 <FollowButton targetUserId={post.authorId} />
               </Box>
-              <Box sx={{ display: 'flex', alignItems: 'center', color: 'text.secondary', mt: 0.5 }}>
-                <AccessTimeIcon sx={{ fontSize: 16, mr: 0.5 }} />
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, color: 'text.secondary', mt: 0.5, flexWrap: 'wrap' }}>
+                <AccessTimeIcon sx={{ fontSize: 16 }} />
                 <Typography variant="caption">
                   {formatDate(post.createdAt)}
                 </Typography>
@@ -329,7 +329,11 @@ export default function PostDetailPage() {
             </Box>
           )}
 
-          {!isOwner && user && (
+          {post.isModerated ? (
+            <Box sx={{ flexShrink: 0 }}>
+              <Chip label="Moderated" color="error" size="small" sx={{ fontWeight: 700, fontSize: '0.7rem', height: 20 }} />
+            </Box>
+          ) : (!isOwner && user && (
             <Box sx={{ flexShrink: 0 }}>
               <Tooltip title="Report Post">
                 <IconButton onClick={() => setReportModalOpen(true)} color="error">
@@ -337,7 +341,7 @@ export default function PostDetailPage() {
                 </IconButton>
               </Tooltip>
             </Box>
-          )}
+          ))}
         </Box>
 
         <Typography variant="body1" sx={{ whiteSpace: 'pre-wrap', mb: 4, lineHeight: 1.6, fontSize: '1.1rem' }}>
