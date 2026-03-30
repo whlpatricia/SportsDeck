@@ -1,5 +1,3 @@
-# syntax=docker/dockerfile:1
-
 # Base image
 FROM node:20-alpine AS base
 ENV NODE_ENV=production
@@ -54,8 +52,8 @@ RUN mkdir -p /app/scripts && chown -R nextjs:nodejs /app
 # In production runner, we still need node_modules for our tsx scripts
 # We copy them from builder or reinstall. Standalone is good for the web server
 # but our cron scripts need the full environment.
-COPY --from=builder /app/node_modules ./node_modules
-COPY --from=builder /app/public ./public
+COPY --from=builder --chown=nextjs:nodejs /app/node_modules ./node_modules
+COPY --from=builder --chown=nextjs:nodejs /app/public ./public
 COPY --from=builder --chown=nextjs:nodejs /app/scripts ./scripts
 COPY --from=builder --chown=nextjs:nodejs /app/package.json ./package.json
 

@@ -21,6 +21,8 @@ export interface Post {
   authorId: number;
   threadId: number;
   isHidden: boolean;
+  isModerated: boolean;
+  isDeleted: boolean;
   history?: PostHistory[];
 }
 

@@ -9,7 +9,7 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -29,6 +29,28 @@ services:
     depends_on:
       db:
         condition: service_healthy
+
+  seed:
+    build:
+      context: .
+      target: runner
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@db:5432/${POSTGRES_DB:-sportsdeck}
+      FOOTBALL_DATA_API_KEY: ${FOOTBALL_DATA_API_KEY}
+      GEMINI_API_KEY: ${GEMINI_API_KEY}
+    depends_on:
+      db:
+        condition: service_healthy
+    command: >
+      sh -c "cd /app &&
+             npx prisma db push --accept-data-loss &&
+             npm run seed &&
+             npm run sync &&
+             npm run sync-threads &&
+             npm run sync-digest"
+    restart: "no"
+    profiles:
+      - seed
 
   caddy:
     image: caddy:2-alpine
